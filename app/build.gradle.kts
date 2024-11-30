@@ -38,6 +38,9 @@ android {
     buildFeatures {
         compose = true
     }
+    composeOptions {
+        kotlinCompilerExtensionVersion = "1.5.14"
+    }
 }
 
 dependencies {
@@ -60,5 +63,6 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     annotationProcessor(libs.androidx.room.compiler)
     debugImplementation(libs.androidx.ui.tooling)
+    ksp(libs.androidx.room.compiler)
     debugImplementation(libs.androidx.ui.test.manifest)
 }
