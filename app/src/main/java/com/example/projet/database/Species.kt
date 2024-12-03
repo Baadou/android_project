@@ -1,12 +1,13 @@
 package com.example.projet.database
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity
+@Entity (indices = [Index(value = ["idSpecies"], unique = true)])
 data class  Species(
     val nom : String
 ) {
     @PrimaryKey(autoGenerate = true)
-    val idSpecies: Int = 0
+    var idSpecies: Int = 0
 }

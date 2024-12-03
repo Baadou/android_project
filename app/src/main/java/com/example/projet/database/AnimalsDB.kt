@@ -5,7 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database (entities = [Activity::class,
+@Database (entities = [Occupation::class,
     Species::class, Animals::class,
     SpeciesDo::class, AnimalDo::class], version = 1)
 abstract class AnimalsDB : RoomDatabase() {
@@ -17,9 +17,8 @@ abstract class AnimalsDB : RoomDatabase() {
 
         fun getDataBase(c: Context): AnimalsDB{
             if (instance != null) return instance!!
-            val db = Room.databaseBuilder(c.applicationContext, AnimalsDB::class.java, "animal")
+            instance = Room.databaseBuilder(c.applicationContext, AnimalsDB::class.java, "animal")
                 .fallbackToDestructiveMigration().build()
-            instance = db
             return instance!!
         }
     }

@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface Dao {
+    //DOA on ajoute pour chaque tables ou relation de nouvelle fonciton pour pouvoir recuperer les données voulue
+
     //Species
     @Insert
     suspend fun insertSpecies(species: Species)
@@ -42,21 +44,21 @@ interface Dao {
     suspend fun deleteAnimalDo(animalDo: AnimalDo)
 
 
-    //Activity
+    //Occupation
     @Insert
-    suspend fun insertActivity(activity: Activity)
+    suspend fun insertOccupation(occupation: Occupation) : Long
 
     @Update
-    suspend fun updateActivity(activity: Activity)
+    suspend fun updateOccupation(occupation: Occupation)
 
     @Delete
-    suspend fun deleteActivity(activity: Activity)
+    suspend fun deleteOccupation(occupation: Occupation)
 
-    @Query("Select * from Activity")
-    fun loadAllActivity() : Flow<List<Activity>>
+    @Query("SELECT * FROM Occupation")
+    fun loadAllOccupation() : Flow<List<Occupation>>
 
-    @Query("Select * from Activity where idActivity = :idAct")
-    fun loadAnActivity(idAct:Int):Flow<List<Activity>>
+    @Query("Select * from Occupation where idOccupation = :idAct")
+    fun loadAnOccupation(idAct:Int):Flow<List<Occupation>>
 
 
     //SpeciesDo
@@ -70,6 +72,10 @@ interface Dao {
     suspend fun deleteSpeciesDo(speciesDo: SpeciesDo)
 
     @Query("Select * from SpeciesDo where idSpecies = :idSpe")
-    fun loadActivitiesOfASpecies(idSpe: Int) : Int //TODO
+    fun loadOccupationsOfASpecies(idSpe: Int) : Flow<List<SpeciesDo>>
+
+
+    @Query("Select * from SpeciesDo")
+    fun loadAllOccupationsOfASpecies() : Flow<List<SpeciesDo>>
 
 }

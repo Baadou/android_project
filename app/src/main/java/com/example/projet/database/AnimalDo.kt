@@ -5,20 +5,20 @@ import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 
 @Entity(
-    primaryKeys = ["idAnimal", "idActivity"],
+    primaryKeys = ["idAnimal", "idOccupation"],
     foreignKeys = [
         ForeignKey(entity = Animals::class,
             parentColumns = ["idAnimal"],
             childColumns = ["idAnimal"],
             onDelete = ForeignKey.CASCADE,
             onUpdate = ForeignKey.CASCADE),
-        ForeignKey(entity = Activity::class,
-            parentColumns = ["idActivity"],
-            childColumns = ["idActivity"],
+        ForeignKey(entity = Occupation::class,
+            parentColumns = ["idOccupation"],
+            childColumns = ["idOccupation"],
             onDelete = ForeignKey.CASCADE,
             onUpdate = ForeignKey.CASCADE)])
 data class  AnimalDo(
     val idAnimal: Int = 0,
-    val idActivity: Int,
+    val idOccupation: Int,
     val periodicity : String
 )
