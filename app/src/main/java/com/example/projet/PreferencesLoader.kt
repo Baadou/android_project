@@ -45,6 +45,7 @@ object PreferencesLoader {
         if (sharedPreferences == null) {
             throw IllegalStateException("PreferencesLoader not initialized. Call init(context) first.")
         }
+        Log.d(PREF_TAG, "Changing theme from $themeChange to $newTheme")
         themeChange = newTheme
         Log.d(PREF_TAG, "$newTheme added to the edit")
         edit=edit?.putString(THEME_KEY, newTheme)
@@ -54,6 +55,7 @@ object PreferencesLoader {
         if (sharedPreferences == null) {
             throw IllegalStateException("PreferencesLoader not initialized. Call init(context) first.")
         }
+        Log.d(PREF_TAG, "Trying to edit preferences")
         if (edit != null){
             Log.d(PREF_TAG, "Modification applied to the preferences")
             val res = edit!!.commit()

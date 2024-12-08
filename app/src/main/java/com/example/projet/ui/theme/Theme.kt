@@ -10,26 +10,27 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import com.example.projet.PreferencesLoader
-import kotlin.system.exitProcess
-
-//TODO REFIARE TOUR DU CPDE CLEAN TRUC INUTULE + LOGER CE QUE J4AI DJA
-
-
-
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = darkPrimary,
+    secondary = darkSecondary,
+    tertiary = darkTertiary,
+    surface = darkFourth,
+    background = darkBackground
+
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    primary = lightPrimary,
+    secondary = lightSecondary,
+    tertiary = lightTertiary,
+    surface = lightFourth,
+    background = lightBackground
 )
 
-val THEME_KEY = "Theme"
+const val THEME_KEY = "Theme"
+
+//TODO see dynamic color related probleme
 
 @Composable
 fun ProjetTheme(
@@ -37,23 +38,23 @@ fun ProjetTheme(
     content: @Composable () -> Unit
 ) {
 
-    val userValue = PreferencesLoader.getActualTheme() ?: "NONE"
+    val userValue = PreferencesLoader.getActualTheme()
     val darkTheme = userValue == "DARK" || (userValue == "NONE" && isSystemInDarkTheme())
 
     val colorScheme = when {
         dynamicColor -> {
             Log.d(THEME_KEY, "We loaded this theme: $userValue -> wile load " + (if (darkTheme) " DARK " else " LIGHT ") + " theme ")
-            val context2 = LocalContext.current
+            val context = LocalContext.current
             if (darkTheme) {
                 if (userValue == "NONE") {
                     PreferencesLoader.modificationTheme("DARK")
                 }
-                dynamicDarkColorScheme(context2)
+                dynamicDarkColorScheme(context)
             }else {
                 if (userValue == "NONE") {
                     PreferencesLoader.modificationTheme("LIGHT")
                 }
-                dynamicLightColorScheme(context2)
+                dynamicLightColorScheme(context)
             }
 
         }
