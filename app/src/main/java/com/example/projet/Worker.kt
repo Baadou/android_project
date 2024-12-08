@@ -1,4 +1,4 @@
-package com.example.tp10
+package com.example.projet
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -14,8 +14,6 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.Worker
 import androidx.work.WorkerParameters
-import com.example.projet.MainActivity
-import com.example.projet.R
 import java.util.concurrent.TimeUnit
 
 //TOUTE CETTE CLASSE EST RECUPERER DU TP10 DONC ELLE SERA A ADAPTER ET A MODIFIER SELON LES BESOIN PRECIS DE NOTRE APP
