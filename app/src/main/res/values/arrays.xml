@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="occupationsName">
+        <item>Promenade</item>
+        <item>Carresser</item>
+        <item>Nourrir</item>
+        <item>Jouer</item>
+        <item>Toiletter</item>
+    </string-array>
+    <string-array name="occupationsDesc">
+        <item>Sortir l\'animal pour qu\'il ce défoule</item>
+        <item>Carresser l\'animal pour qu\'il ce ressente qu\'il compte pour vous</item>
+        <item>Nourrir l\'animal pour le rassasier</item>
+        <item>Jouer avec l\'animal pour qu\'il s\'amuse</item>
+        <item>Nettoyer l\'animal pour qu\'il soit propre</item>
+    </string-array>
+</resources>
