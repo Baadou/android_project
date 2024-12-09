@@ -21,6 +21,11 @@ interface Dao {
     @Delete
     suspend fun deleteSpecies(species: Species)
 
+    @Query("Select * from Species")
+    fun loadAllSpecies() : Flow<List<Species>>
+
+    @Query("Select * from Species where idSpecies = :idSpe")
+    fun loadASpecies(idSpe: Int) : Flow<List<Species>>
 
     //Animals
     @Insert
@@ -32,6 +37,11 @@ interface Dao {
     @Delete
     suspend fun deleteAnimals(animals: Animals)
 
+    @Query("Select * from Animals")
+    fun loadAllAnimals() : Flow<List<Animals>>
+
+    @Query("Select * from Animals where idAnimal = :idAni")
+    fun loadAnAnimal(idAni: Int) : Flow<List<Animals>>
 
     //AnimalsDo
     @Insert
@@ -42,6 +52,13 @@ interface Dao {
 
     @Delete
     suspend fun deleteAnimalDo(animalDo: AnimalDo)
+
+    @Query("Select * from AnimalDo where idAnimal = :idAni")
+    fun loadOccupationsOfAnAnimal(idAni: Int) : Flow<List<AnimalDo>>
+
+
+    @Query("Select * from AnimalDo")
+    fun loadAllOccupationsOfAnAnimal() : Flow<List<AnimalDo>>
 
 
     //Occupation

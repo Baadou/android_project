@@ -199,22 +199,22 @@ fun MainMenu(modifier: Modifier, snackbarHostState: SnackbarHostState , model: A
 @Composable
 fun AnimalList(modifier: Modifier, snackbarHostState: SnackbarHostState, model: AnimalViewModel = viewModel()){
 //Pour recupere les occupations de la bdd
-    val occupations by model.occupations.collectAsState(initial = emptyList())
+    val animals by model.animals.collectAsState(initial = emptyList())
     LazyColumn {
         item {
             //Appel de la fonc pour remplir la bdd si elle ne l'est pas deja
-            Button(onClick = { model.remplirOccupation() }) { Text("aa") }
+            Button(onClick = { model.remplirAnimal() }) { Text("a") }
         }
         //Affichage des occupation
-        if (occupations.isNotEmpty()) {
-            items(5, key = { it }, itemContent = {
-                Row {
-                    Text(
-                        occupations[it].nom + "  " + occupations[it].description
-                    )
-                }
-            })
-        }
+//        if (animals.isNotEmpty()) {
+//            items(5, key = { it }, itemContent = {
+//                Row {
+//                    Text(
+//                        animals[it].nom
+//                    )
+//                }
+//            })
+//        }
     }
 }
 @Composable
