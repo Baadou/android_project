@@ -114,7 +114,7 @@ fun AddOptionTheme(changesRecreationTemp: () -> Unit) {
         text = { Text(text = "Theme") },
         modifier = Modifier.fillMaxSize().height(60.dp),
         containerColor = colorScheme.tertiary,
-        contentColor = colorScheme.secondary
+        contentColor = colorScheme.secondary 
     )
 }
 

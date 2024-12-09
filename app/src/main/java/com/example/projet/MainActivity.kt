@@ -2,6 +2,7 @@ package com.example.projet
 
 import android.app.Activity
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -11,40 +12,40 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Pets
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SportsBaseball
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddCircleOutline
-import androidx.navigation.compose.NavHost
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SportsBaseball
-import androidx.compose.material.icons.outlined.BakeryDining
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.WindowWidthSizeClass
 import com.example.projet.ui.theme.ProjetTheme
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.mutableStateOf
-import androidx.navigation.compose.composable
 
 
 const val MAIN_TAG = "MainAct"
@@ -64,15 +65,19 @@ class MainActivity : ComponentActivity() {
                 dynamicColor = false,
                 content =
                 {
-                    AppScreen(activity = this)
+                    AppScreen(activity = this, orientation = resources.configuration.orientation)
                 })
         }
     }
 }
 
 @Composable
-fun AppScreen(windowSizeClass: WindowSizeClass = currentWindowAdaptiveInfo().windowSizeClass, activity: Activity){
-    if (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.COMPACT) {
+fun AppScreen(
+    windowSizeClass: WindowSizeClass = currentWindowAdaptiveInfo().windowSizeClass,
+    activity: Activity,
+    orientation: Int
+){
+    if (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.COMPACT || orientation == Configuration.ORIENTATION_PORTRAIT) {
         Log.d(MAIN_TAG, "Loading in portrait mod")
         EcranPortrait(activity)
     } else {
@@ -133,13 +138,13 @@ fun AppBottomBar(navController: NavHostController) =  NavigationBar {
 
     NavigationBarItem(selected = currentRoute == "animal",
         onClick = { navController.navigate("animal") { popUpTo("occupation") } },
-        icon = { Icon(Icons.Outlined.BakeryDining, "animals") })
+        icon = { Icon(Icons.Filled.Pets, "animals") })
     NavigationBarItem(selected = currentRoute == "occupation",
         onClick = { navController.navigate("occupation") { launchSingleTop = true } },
         icon = { Icon(Icons.Filled.SportsBaseball, "occupation") })
     NavigationBarItem(selected = currentRoute == "add",
         onClick = { navController.navigate("add") { popUpTo("occupation") } },
-        icon = { Icon(Icons.Filled.AddCircleOutline, "add") })
+        icon = { Icon(Icons.Filled.AddCircle, "add") })
 }
 
 @Composable
@@ -183,5 +188,4 @@ fun AppTopBar(activity: Activity, topBarTitle: MutableState<String>) {
 
 @Composable
 fun MonEcranPaysage() {
-    TODO("Not yet implemented")
 }

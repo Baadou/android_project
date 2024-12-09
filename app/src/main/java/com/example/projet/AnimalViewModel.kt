@@ -23,14 +23,11 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
     var erreurIns= mutableStateOf(false)
 
     fun remplirOccupation() {
-        Log.d(ANIMAL_VIEW_MODEL_TAG, "On lance le remplissage de Occupation ")
-        for (i in 0..<listOccupationDesc.size){
+        Log.d(ANIMAL_VIEW_MODEL_TAG, "Filling occupations table")
+        for (i in listOccupationDesc.indices){
             addOccupation(name = listOccupationName[i], desc = listOccupationDesc[i])
         }
-        for (i in listOccupationName.indices){
-
-        }
-        Log.d(ANIMAL_VIEW_MODEL_TAG, "a la fin on ")
+        Log.d(ANIMAL_VIEW_MODEL_TAG, "filling complete")
     }
 
 

@@ -66,28 +66,4 @@ object PreferencesLoader {
         //themeChange="CHANGED"
     }
 
-
-    //TODO A REVOIR APRES MISE COMME PROF
-    fun addActivity(activityName: String){
-        Log.d(PREF_TAG, "$activityName added to the activity set")
-        activitySet = activitySet.plus(activityName)
-    }
-
-    fun removeActivity(activityName: String){
-        Log.d(PREF_TAG, "$activityName removed to the activity set")
-        activitySet = activitySet.minus(activityName)
-    }
-
-    fun reloadActivities(){
-        Log.d(PREF_TAG, "reloading the activities")
-        for (act in activitySet){
-            try {
-                val clazz = Class.forName("com.example.projet.$act")
-                val intent = Intent(context, clazz)
-                context.startActivity(intent)
-            } catch (e: ClassNotFoundException) {
-                Log.e("ActivityReload", "Activity class not found: $act", e)
-            }
-        }
-    }
 }

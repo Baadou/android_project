@@ -28,9 +28,7 @@ private val LightColorScheme = lightColorScheme(
     background = lightBackground
 )
 
-const val THEME_KEY = "Theme"
-
-//TODO see dynamic color related probleme
+const val THEME_TAG = "Theme"
 
 @Composable
 fun ProjetTheme(
@@ -43,7 +41,7 @@ fun ProjetTheme(
 
     val colorScheme = when {
         dynamicColor -> {
-            Log.d(THEME_KEY, "We loaded this theme: $userValue -> wile load " + (if (darkTheme) " DARK " else " LIGHT ") + " theme ")
+            Log.d(THEME_TAG, "We loaded this theme: $userValue -> wile load " + (if (darkTheme) " DARK " else " LIGHT ") + " theme ")
             val context = LocalContext.current
             if (darkTheme) {
                 if (userValue == "NONE") {
@@ -60,6 +58,12 @@ fun ProjetTheme(
         }
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
+    }
+
+    if(userValue == "NONE") {
+        Log.d(THEME_TAG, "We had NONE -> modification of the theme ")
+        PreferencesLoader.modificationTheme(if(darkTheme) "DARK" else "LIGHT")
+        PreferencesLoader.applyModification()
     }
 
     MaterialTheme(
