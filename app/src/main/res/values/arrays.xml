@@ -14,4 +14,16 @@
         <item>Jouer avec l\'animal pour qu\'il s\'amuse</item>
         <item>Nettoyer l\'animal pour qu\'il soit propre</item>
     </string-array>
+    <string-array name="animalsName">
+        <item>Alice</item>
+        <item>Bob</item>
+        <item>Charlie</item>
+        <item>David</item>
+    </string-array>
+    <string-array name="speciesName">
+        <item>Chien</item>
+        <item>Chat</item>
+        <item>Poisson</item>
+        <item>Oiseau</item>
+    </string-array>
 </resources>
