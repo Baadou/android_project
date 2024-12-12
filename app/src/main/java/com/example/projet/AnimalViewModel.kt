@@ -24,7 +24,7 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
     private val listOccupationDesc = application.resources.getStringArray(R.array.occupationsDesc)
     private val listAnimalsName = application.resources.getStringArray(R.array.animalsName)
     private val listSpeciesName = application.resources.getStringArray(R.array.speciesName)
-    var erreurIns= mutableStateOf(false)
+    var erreurIns= mutableStateOf(0)
 
     fun remplirOccupation() {
         Log.d(ANIMAL_VIEW_MODEL_TAG, "Filling occupations table")
@@ -36,30 +36,44 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
 
     fun addOccupation(name:String, desc:String) {
         viewModelScope.launch(Dispatchers.IO) {
-            if(-1L==dao.insertOccupation(Occupation(name = name, description = desc))) {
-                erreurIns.value=true
-                exitProcess(1)
+            val exists = dao.occupationExists(name)
+            if (exists == 0) {
+                if (-1L == dao.insertOccupation(Occupation(name = name, description = desc)))
+                    erreurIns.value = 1
+                else
+                    erreurIns.value = 2
+                Log.d(
+                    ANIMAL_VIEW_MODEL_TAG,
+                    "On a lancer la bd ? et on appel insert et on a eu ${erreurIns.value}"
+                )
+            } else{
+                erreurIns.value = 1
             }
-            Log.d(ANIMAL_VIEW_MODEL_TAG, "On a lancer la bd ? et on appel insert et on a eu ${erreurIns.value}")
         }
     }
 
     fun remplirAnimal(){
         Log.d("RoomDB", "On lance le remplissage de Animals ")
         for (i in 0..<listAnimalsName.size){
-            addAnimal(name = listAnimalsName[i])
+            addAnimal(idSpecies = i+1,name = listAnimalsName[i])
         }
         Log.d("RoomDB", "a la fin on ")
     }
 
-    fun addAnimal(name:String){
+    fun addAnimal(name:String, idSpecies: Int){
         viewModelScope.launch(Dispatchers.IO) {
-            try {
-                dao.insertAnimals(Animals(nom = name))
-            } catch (e: Exception) {
-                erreurIns.value = true
-                Log.d("RoomDB", "On a lancer la bd ? et on appel insert et on a eu ${erreurIns.value}")
-                exitProcess(1)
+            val exists = dao.animalExists(name)
+            if (exists == 0) {
+                if (-1L == dao.insertAnimals(Animals(idSpecies = idSpecies, nom = name)))
+                    erreurIns.value = 1
+                else
+                    erreurIns.value = 2
+                Log.d(
+                    ANIMAL_VIEW_MODEL_TAG,
+                    "On a lancer la bd ? et on appel insert et on a eu ${erreurIns.value}"
+                )
+            } else {
+                erreurIns.value = 1
             }
         }
     }
@@ -74,12 +88,21 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
 
     fun addSpecies(name:String){
         viewModelScope.launch(Dispatchers.IO) {
-            try {
-                dao.insertSpecies(Species(nom = name))
-            } catch (e: Exception) {
-                erreurIns.value = true
-                Log.d("RoomDB", "On a lancer la bd ? et on appel insert et on a eu ${erreurIns.value}")
-                exitProcess(1)
+            val exists = dao.speciesExists(name)
+            if (exists == 0) {
+                try {
+                    dao.insertSpecies(Species(nom = name))
+                    erreurIns.value = 2
+                } catch (e: Exception) {
+                    erreurIns.value = 1
+                    Log.d(
+                        "RoomDB",
+                        "On a lancer la bd ? et on appel insert et on a eu ${erreurIns.value}"
+                    )
+                    exitProcess(1)
+                }
+            } else {
+                erreurIns.value = 1
             }
         }
     }
