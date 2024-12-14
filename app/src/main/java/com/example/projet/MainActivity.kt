@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SportsBaseball
@@ -225,8 +226,10 @@ fun AddScreenPortrait(model: AnimalViewModel = viewModel(), navController: NavHo
 fun listOccupation(model: AnimalViewModel = viewModel()) {
     val occ by model.occupations.collectAsState(initial = emptyList())
     var showForm by remember { mutableStateOf(false) }
+    var editForm by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     var pickOccupation by remember { mutableStateOf<Occupation?>(null) }
+    var titre by remember { mutableStateOf("Détails de l'activité") }
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn {
             itemsIndexed(occ) { index, occs ->
@@ -235,6 +238,7 @@ fun listOccupation(model: AnimalViewModel = viewModel()) {
                         .clickable {
                             pickOccupation = occs
                             showForm = true
+                            editForm = false
                         }
                 ) {
                     Row {
@@ -264,6 +268,7 @@ fun listOccupation(model: AnimalViewModel = viewModel()) {
                 title = "Ajouter une activité",
                 labelText = "Nom de l'activité",
                 descriptionText = "Description de l'activité",
+                modif = true,
                 onDismissRequest = { showForm = false },
                 addOcc = { name, description ->
                     model.addOccupation(name, description)
@@ -272,12 +277,16 @@ fun listOccupation(model: AnimalViewModel = viewModel()) {
             )
         } else if(showForm){
             formOccSpe(
-                title = "Modifier une activité",
+                title = titre,
                 labelText = "Nom de l'activité",
                 descriptionText = "Description de l'activité",
                 nonOccSpe = pickOccupation?.name ?: "",
                 descriptionOccSpe = pickOccupation?.description ?: "",
+                modif = editForm,
                 onDismissRequest = { showForm = false },
+                onEditClick = {
+                    editForm = true
+                    titre = "Modifier une activité"},
                 addOcc = { name, description ->
                     model.modifOccupation(pickOccupation!!.idOccupation, name, description)
                     showForm = false
@@ -313,16 +322,19 @@ fun formOccSpe(
     descriptionText: String,
     nonOccSpe: String,
     descriptionOccSpe: String,
+    modif : Boolean,
     model: AnimalViewModel = viewModel(),
     onDismissRequest: () -> Unit,
-    addOcc: (String, String) -> Unit
+    addOcc: (String, String) -> Unit,
+    onEditClick: () -> Unit = {}
 ) {
     var nom by remember { mutableStateOf(nonOccSpe) }
     var description by remember { mutableStateOf(descriptionOccSpe) }
-    val isFormValid = nom.isNotBlank() && description.isNotBlank()
+    val isFormValid = nom.isNotBlank()
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
+            if (modif) {
             Button(
                 onClick = {
                     addOcc(nom, description)
@@ -330,44 +342,59 @@ fun formOccSpe(
                 enabled = isFormValid
             ) {
                 Text(text = "Valider")
-            }
+            }}
         },
         dismissButton = {
+            if (modif) {
             Button(onClick = onDismissRequest) {
                 Text(text = "Annuler")
-            }
+            }}
         },
         title = { Text(text = title) },
         text = {
             Column {
-                TextField(
-                    value = nom,
-                    onValueChange = { nom = it },
-                    label = { Text(labelText) },
-                    isError = model.erreurIns.value == 3,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                if (model.erreurIns.value == 3) {
+                if (!modif) {
+                    Text(text = "Nom : $nom", style = MaterialTheme.typography.bodyLarge)
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Ce nom existe déjà",
-                        color = Color.Red,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                        text = "Description : ${if (description.isBlank()) "Pas de description" else description}",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    IconButton(onClick = onEditClick) {
+                        Icon(Icons.Default.Edit, contentDescription = "Modifier")
+                    }
+                } else {
+                    TextField(
+                        value = nom,
+                        onValueChange = { nom = it },
+                        label = { Text(labelText) },
+                        isError = model.erreurIns.value == 3,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (model.erreurIns.value == 3) {
+                        Text(
+                            text = "Ce nom existe déjà",
+                            color = Color.Red,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    TextField(
+                        value = description,
+                        onValueChange = { description = it },
+                        label = { Text(descriptionText) },
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
-                Spacer(modifier = Modifier.height(8.dp))
-                TextField(
-                    value = description,
-                    onValueChange = { description = it },
-                    label = { Text(descriptionText) },
-                    modifier = Modifier.fillMaxWidth()
-                )
             }
-        }
+        },
     )
 }
 
-
+//@Composable
+//
 
 
 
@@ -376,6 +403,8 @@ fun listSpecies(model: AnimalViewModel = viewModel()) {
     val species by model.species.collectAsState(initial = emptyList())
     var showForm by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
+    var editForm by remember { mutableStateOf(false) }
+    var titre by remember { mutableStateOf("Détails de l'espèce") }
     var pickSpecies by remember { mutableStateOf<Species?>(null) }
     Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn {
@@ -414,6 +443,7 @@ fun listSpecies(model: AnimalViewModel = viewModel()) {
                 title = "Ajouter une espèce",
                 labelText = "Nom de l'espèce",
                 descriptionText = "Description de l'espèce",
+                modif = false,
                 onDismissRequest = { showForm = false },
                 addOcc = { name, description ->
                     model.addSpecies(name, description)
@@ -428,6 +458,11 @@ fun listSpecies(model: AnimalViewModel = viewModel()) {
                 nonOccSpe = pickSpecies?.nom ?: "",
                 descriptionOccSpe = pickSpecies?.description ?: "",
                 onDismissRequest = { showForm = false },
+                modif = editForm,
+                onEditClick = {
+                    editForm = true
+                    titre = "Modifier une espèce"
+                },
                 addOcc = { name, description ->
                     model.modifSpecies(pickSpecies!!.idSpecies, name, description)
                     showForm = false
@@ -444,19 +479,32 @@ fun listSpecies(model: AnimalViewModel = viewModel()) {
 
 @Composable
 fun AnimalScreen(model: AnimalViewModel = viewModel()) {
+    var showForm by remember { mutableStateOf(false) }
     Log.d(MAIN_TAG, "Showings animals")
     val ani by model.animals.collectAsState(initial = emptyList())
-    LazyColumn() {
-        itemsIndexed(ani) { index, anis ->
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6))) {
-                Row {
-                    Text(
-                        text = anis.nom,
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.displaySmall
-                    )
+    Box (modifier = Modifier.fillMaxSize()) {
+        LazyColumn {
+            itemsIndexed(ani) { index, anis ->
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6))) {
+                    Row {
+                        Text(
+                            text = anis.nom,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.displaySmall
+                        )
+                    }
                 }
             }
+        }
+        FloatingActionButton(
+            onClick = { showForm = true },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp),
+            shape = CircleShape,
+            containerColor = Color(0xfff1b0a1)
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = "Add Species", tint = Color.White)
         }
     }
 }
