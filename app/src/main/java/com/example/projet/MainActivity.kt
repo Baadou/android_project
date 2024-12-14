@@ -219,75 +219,75 @@ fun AddScreenPortrait(model: AnimalViewModel = viewModel(), navController: NavHo
 }
 
 @Composable
-    fun listOccupation(model: AnimalViewModel = viewModel()) {
-        val occ by model.occupations.collectAsState(initial = emptyList())
-        var showForm by remember { mutableStateOf(false) }
-        val snackbarHostState = remember { SnackbarHostState() }
-        var pickOccupation by remember { mutableStateOf<Occupation?>(null) }
-        Box(modifier = Modifier.fillMaxSize()) {
-            LazyColumn {
-                itemsIndexed(occ) { index, occs ->
-                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6)),
-                        modifier = Modifier
-                            .clickable {
-                                pickOccupation = occs
-                                showForm = true
-                            }
-                    ) {
-                        Row {
-                            Text(
-                                text = occs.name,
-                                modifier = Modifier.weight(1f),
-                                style = MaterialTheme.typography.displaySmall
-                            )
+fun listOccupation(model: AnimalViewModel = viewModel()) {
+    val occ by model.occupations.collectAsState(initial = emptyList())
+    var showForm by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    var pickOccupation by remember { mutableStateOf<Occupation?>(null) }
+    Box(modifier = Modifier.fillMaxSize()) {
+        LazyColumn {
+            itemsIndexed(occ) { index, occs ->
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6)),
+                    modifier = Modifier
+                        .clickable {
+                            pickOccupation = occs
+                            showForm = true
                         }
+                ) {
+                    Row {
+                        Text(
+                            text = occs.name,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.displaySmall
+                        )
                     }
                 }
             }
-            FloatingActionButton(
-                onClick = { showForm = true },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(16.dp),
-                shape = CircleShape,
-                containerColor = Color(0xfff1b0a1)
-            ) {
-                Icon(Icons.Filled.Add, contentDescription = "Add Activity", tint = Color.White)
-            }
-            if (showForm && pickOccupation == null) {
-                formOccSpe(
-                    nonOccSpe = "",
-                    descriptionOccSpe = "",
-                    title = "Ajouter une activité",
-                    labelText = "Nom de l'activité",
-                    descriptionText = "Description de l'activité",
-                    onDismissRequest = { showForm = false },
-                    addOcc = { name, description ->
-                        model.addOccupation(name, description)
-                        showForm = false
-                    }
-                )
-            } else if(showForm){
-                formOccSpe(
-                    title = "Modifier une activité",
-                    labelText = "Nom de l'activité",
-                    descriptionText = "Description de l'activité",
-                    nonOccSpe = pickOccupation?.name ?: "",
-                    descriptionOccSpe = pickOccupation?.description ?: "",
-                    onDismissRequest = { showForm = false },
-                    addOcc = { name, description ->
-                        model.addOccupation(name, description)
-                        showForm = false
-                    }
-                )
-            }
-            SnackbarHost(
-                hostState = snackbarHostState,
-                modifier = Modifier.align(Alignment.BottomCenter)
-            )
-            checkAjout(snackbarHostState = snackbarHostState)
         }
+        FloatingActionButton(
+            onClick = { showForm = true },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp),
+            shape = CircleShape,
+            containerColor = Color(0xfff1b0a1)
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = "Add Activity", tint = Color.White)
+        }
+        if (showForm && pickOccupation == null) {
+            formOccSpe(
+                nonOccSpe = "",
+                descriptionOccSpe = "",
+                title = "Ajouter une activité",
+                labelText = "Nom de l'activité",
+                descriptionText = "Description de l'activité",
+                onDismissRequest = { showForm = false },
+                addOcc = { name, description ->
+                    model.addOccupation(name, description)
+                    showForm = false
+                }
+            )
+        } else if(showForm){
+            formOccSpe(
+                title = "Modifier une activité",
+                labelText = "Nom de l'activité",
+                descriptionText = "Description de l'activité",
+                nonOccSpe = pickOccupation?.name ?: "",
+                descriptionOccSpe = pickOccupation?.description ?: "",
+                onDismissRequest = { showForm = false },
+                addOcc = { name, description ->
+                    model.modifOccupation(pickOccupation!!.idOccupation, name, description)
+                    showForm = false
+                }
+            )
+        }
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
+        checkAjout(snackbarHostState = snackbarHostState)
     }
+}
 
 @Composable
 fun checkAjout(model: AnimalViewModel = viewModel(), snackbarHostState: SnackbarHostState){
@@ -460,24 +460,24 @@ fun AnimalScreen(model: AnimalViewModel = viewModel()) {
 
 @Composable
 fun OccupationScreen(model: AnimalViewModel = viewModel()) {
-    val occ by model.occupations.collectAsState(initial = emptyList())
-    val ani by model.animals.collectAsState(initial = emptyList())
-    val spe by model.species.collectAsState(initial = emptyList())
-    Log.d("combien occupation :","${occ.size}")
-    Log.d(MAIN_TAG, "Showing future activities with animals")
-    LazyColumn() {
-        itemsIndexed(occ) { index, occs ->
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6))) {
-                Row {
-                    Text(
-                        text = occs.name,
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.displaySmall
-                    )
-                }
-            }
-        }
-    }
+//    val occ by model.occupations.collectAsState(initial = emptyList())
+//    val ani by model.animals.collectAsState(initial = emptyList())
+//    val spe by model.species.collectAsState(initial = emptyList())
+//    Log.d("combien occupation :","${occ.size}")
+//    Log.d(MAIN_TAG, "Showing future activities with animals")
+//    LazyColumn() {
+//        itemsIndexed(occ) { index, occs ->
+//            Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6))) {
+//                Row {
+//                    Text(
+//                        text = occs.name,
+//                        modifier = Modifier.weight(1f),
+//                        style = MaterialTheme.typography.displaySmall
+//                    )
+//                }
+//            }
+//        }
+//    }
 }
 
 @Composable
