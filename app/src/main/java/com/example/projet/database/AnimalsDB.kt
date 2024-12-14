@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 
 @Database (entities = [Occupation::class,
     Species::class, Animals::class,
-    SpeciesDo::class, AnimalDo::class], version = 2)
+    SpeciesDo::class, AnimalDo::class], version = 3)
 abstract class AnimalsDB : RoomDatabase() {
     abstract fun ourDao(): Dao
 

@@ -107,8 +107,9 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
 
     fun modifSpecies(id: Int, name:String, desc: String){
         viewModelScope.launch(Dispatchers.IO) {
+            val spe = dao.loadASpecies(id)
             val exists = dao.speciesExists(name)
-            if (exists == 0){
+            if (exists == 0 || name == spe.nom){
                 dao.updateSpecies(Species(nom = name, description = desc).apply { idSpecies = id })
                 erreurIns.value = 4
                 Log.d(
@@ -123,8 +124,9 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
 
     fun modifOccupation(id: Int, name:String, desc: String){
         viewModelScope.launch(Dispatchers.IO) {
+            val occ = dao.loadAnOccupation(id)
             val exists = dao.occupationExists(name)
-            if(exists == 0){
+            if(exists == 0 || name == occ.nom){
                 dao.updateOccupation(Occupation(name = name, description = desc).apply { idOccupation = id })
                 erreurIns.value = 4
                 Log.d(

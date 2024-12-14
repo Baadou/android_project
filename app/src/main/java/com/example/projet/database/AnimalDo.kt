@@ -20,5 +20,6 @@ import androidx.room.PrimaryKey
 data class  AnimalDo(
     val idAnimal: Int = 0,
     val idOccupation: Int,
+    val description : String,
     val periodicity : String
 )
