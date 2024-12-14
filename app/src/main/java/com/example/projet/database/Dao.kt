@@ -13,7 +13,7 @@ interface Dao {
 
     //Species
     @Insert
-    suspend fun insertSpecies(species: Species)
+    suspend fun insertSpecies(species: Species) : Long
 
     @Update
     suspend fun updateSpecies(species: Species)

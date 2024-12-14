@@ -21,11 +21,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddCircle
@@ -33,6 +36,7 @@ import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SportsBaseball
 import androidx.compose.material.icons.filled.SportsBasketball
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -48,6 +52,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
@@ -72,6 +77,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.WindowWidthSizeClass
+import com.example.projet.database.Occupation
+import com.example.projet.database.Species
 import com.example.projet.ui.theme.ProjetTheme
 
 
@@ -110,15 +117,7 @@ fun AppScreen(
         model.remplirOccupation()
         model.remplirSpecies()
     }
-
-    var err by model.erreurIns
-    LaunchedEffect(err) {
-        when (err) {
-            1 -> snackbarHostState.showSnackbar("erreur d'insertion")
-            2 -> snackbarHostState.showSnackbar("insertion ok")
-        }
-        err = 0
-    }
+    checkAjout(snackbarHostState = snackbarHostState)
     if (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.COMPACT || orientation == Configuration.ORIENTATION_PORTRAIT) {
         Log.d(MAIN_TAG, "Loading in portrait mod")
         EcranPortrait(activity)
@@ -152,16 +151,15 @@ fun EcranPortrait(activity: Activity) {
                     topBarTitle.value = "Vos animaux"
                     AnimalScreen() }
                 composable("add") {
-                    topBarTitle.value = "AjouterS"
+                    topBarTitle.value = "Que souhaitez vous ajouter ?"
                     AddScreenPortrait (navController = navController) }
-                composable("addAnimal") {
-                    addAnimal()
+                composable("listSpecies") {
+                    topBarTitle.value = "Les espèces"
+                    listSpecies()
                 }
-                composable("addSpecie") {
-                    addSpecie()
-                }
-                composable("addOccupation") {
-                    addOccupation()
+                composable("listOccupation") {
+                    topBarTitle.value = "Les activités"
+                    listOccupation()
                 }
             }
         }
@@ -176,31 +174,7 @@ fun AddScreenPortrait(model: AnimalViewModel = viewModel(), navController: NavHo
                 .fillMaxWidth()
                 .weight(1f)
                 .border(2.dp,Color(0xfffaf0e6))
-                .clickable { navController.navigate("addAnimal") },
-            colors = CardDefaults.cardColors(containerColor = Color(0xFFE0F7FA))
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center, //
-                modifier = Modifier.fillMaxSize().padding(16.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Pets,
-                    contentDescription = "Icone animal",
-                    modifier = Modifier.size(48.dp)
-                )
-                Spacer(modifier = Modifier.width(16.dp))
-                Text(
-                    text = "Ajouter un animal",
-                )
-            }
-        }
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .border(2.dp,Color(0xfffaf0e6))
-                .clickable { navController.navigate("addSpecie") },
+                .clickable { navController.navigate("listOccupation") { popUpTo("add") }},
             colors = CardDefaults.cardColors(containerColor = Color(0xFFE0F7FA))
         ) {
             Row(
@@ -223,7 +197,7 @@ fun AddScreenPortrait(model: AnimalViewModel = viewModel(), navController: NavHo
                 .fillMaxWidth()
                 .weight(1f)
                 .border(2.dp,Color(0xfffaf0e6))
-                .clickable { navController.navigate("addOccupation") },
+                .clickable { navController.navigate("listSpecies") { popUpTo("add") } },
             colors = CardDefaults.cardColors(containerColor = Color(0xFFE0F7FA))
         ) {
             Row(
@@ -245,27 +219,224 @@ fun AddScreenPortrait(model: AnimalViewModel = viewModel(), navController: NavHo
 }
 
 @Composable
-fun listOccupation(model: AnimalViewModel = viewModel(), navController: NavHostController) {
+    fun listOccupation(model: AnimalViewModel = viewModel()) {
+        val occ by model.occupations.collectAsState(initial = emptyList())
+        var showForm by remember { mutableStateOf(false) }
+        val snackbarHostState = remember { SnackbarHostState() }
+        var pickOccupation by remember { mutableStateOf<Occupation?>(null) }
+        Box(modifier = Modifier.fillMaxSize()) {
+            LazyColumn {
+                itemsIndexed(occ) { index, occs ->
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6)),
+                        modifier = Modifier
+                            .clickable {
+                                pickOccupation = occs
+                                showForm = true
+                            }
+                    ) {
+                        Row {
+                            Text(
+                                text = occs.name,
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.displaySmall
+                            )
+                        }
+                    }
+                }
+            }
+            FloatingActionButton(
+                onClick = { showForm = true },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(16.dp),
+                shape = CircleShape,
+                containerColor = Color(0xfff1b0a1)
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = "Add Activity", tint = Color.White)
+            }
+            if (showForm && pickOccupation == null) {
+                formOccSpe(
+                    nonOccSpe = "",
+                    descriptionOccSpe = "",
+                    title = "Ajouter une activité",
+                    labelText = "Nom de l'activité",
+                    descriptionText = "Description de l'activité",
+                    onDismissRequest = { showForm = false },
+                    addOcc = { name, description ->
+                        model.addOccupation(name, description)
+                        showForm = false
+                    }
+                )
+            } else if(showForm){
+                formOccSpe(
+                    title = "Modifier une activité",
+                    labelText = "Nom de l'activité",
+                    descriptionText = "Description de l'activité",
+                    nonOccSpe = pickOccupation?.name ?: "",
+                    descriptionOccSpe = pickOccupation?.description ?: "",
+                    onDismissRequest = { showForm = false },
+                    addOcc = { name, description ->
+                        model.addOccupation(name, description)
+                        showForm = false
+                    }
+                )
+            }
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
+            checkAjout(snackbarHostState = snackbarHostState)
+        }
+    }
 
+@Composable
+fun checkAjout(model: AnimalViewModel = viewModel(), snackbarHostState: SnackbarHostState){
+    var err by model.erreurIns
+    LaunchedEffect(err) {
+        when (err) {
+            1 -> snackbarHostState.showSnackbar("erreur d'insertion")
+            2 -> snackbarHostState.showSnackbar("insertion ok")
+            3 -> snackbarHostState.showSnackbar("existe déjà")
+            4 -> snackbarHostState.showSnackbar("modification ok")
+        }
+        err = 0
+    }
 }
 
 @Composable
-fun listSpecies(model: AnimalViewModel = viewModel(), navController: NavHostController) {
-
+fun formOccSpe(
+    title: String,
+    labelText : String,
+    descriptionText: String,
+    nonOccSpe: String,
+    descriptionOccSpe: String,
+    model: AnimalViewModel = viewModel(),
+    onDismissRequest: () -> Unit,
+    addOcc: (String, String) -> Unit
+) {
+    var nom by remember { mutableStateOf(nonOccSpe) }
+    var description by remember { mutableStateOf(descriptionOccSpe) }
+    val isFormValid = nom.isNotBlank() && description.isNotBlank()
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        confirmButton = {
+            Button(
+                onClick = {
+                    addOcc(nom, description)
+                },
+                enabled = isFormValid
+            ) {
+                Text(text = "Valider")
+            }
+        },
+        dismissButton = {
+            Button(onClick = onDismissRequest) {
+                Text(text = "Annuler")
+            }
+        },
+        title = { Text(text = title) },
+        text = {
+            Column {
+                TextField(
+                    value = nom,
+                    onValueChange = { nom = it },
+                    label = { Text(labelText) },
+                    isError = model.erreurIns.value == 3,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (model.erreurIns.value == 3) {
+                    Text(
+                        text = "Ce nom existe déjà",
+                        color = Color.Red,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                TextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    label = { Text(descriptionText) },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+    )
 }
 
-@Composable
-fun addAnimal(model: AnimalViewModel = viewModel()) {}
+
+
+
 
 @Composable
-fun addSpecie(model: AnimalViewModel = viewModel()) {}
-
-@Composable
-fun addOccupation(model: AnimalViewModel = viewModel()) {}
-
-@Composable
-fun formulaire(model: AnimalViewModel = viewModel(), int: Int){
-
+fun listSpecies(model: AnimalViewModel = viewModel()) {
+    val species by model.species.collectAsState(initial = emptyList())
+    var showForm by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    var pickSpecies by remember { mutableStateOf<Species?>(null) }
+    Box(modifier = Modifier.fillMaxSize()) {
+        LazyColumn {
+            itemsIndexed(species) { index, spe ->
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6)),
+                    modifier = Modifier
+                        .clickable {
+                            pickSpecies = spe
+                            showForm = true
+                        }
+                    ) {
+                    Row {
+                        Text(
+                            text = spe.nom,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.displaySmall
+                        )
+                    }
+                }
+            }
+        }
+        FloatingActionButton(
+            onClick = { showForm = true },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp),
+            shape = CircleShape,
+            containerColor = Color(0xfff1b0a1)
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = "Add Species", tint = Color.White)
+        }
+        if (showForm && pickSpecies == null) {
+            formOccSpe(
+                nonOccSpe = "",
+                descriptionOccSpe = "",
+                title = "Ajouter une espèce",
+                labelText = "Nom de l'espèce",
+                descriptionText = "Description de l'espèce",
+                onDismissRequest = { showForm = false },
+                addOcc = { name, description ->
+                    model.addSpecies(name, description)
+                    showForm = false
+                }
+            )
+        } else if(showForm){
+            formOccSpe(
+                title = "Modifier une espèce",
+                labelText = "Nom de l'espèce",
+                descriptionText = "Description de l'espèce",
+                nonOccSpe = pickSpecies?.nom ?: "",
+                descriptionOccSpe = pickSpecies?.description ?: "",
+                onDismissRequest = { showForm = false },
+                addOcc = { name, description ->
+                    model.modifSpecies(pickSpecies!!.idSpecies, name, description)
+                    showForm = false
+                }
+            )
+        }
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
+        checkAjout(snackbarHostState = snackbarHostState)
+    }
 }
 
 @Composable
@@ -390,21 +561,20 @@ fun MonEcranPaysage(activity: Activity) {
                 OccupationScreen ( )
             }
         }
-
-        // Floating Action Button (FAB) pour accéder à AddActivity
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp) // Ajouter un padding autour du FAB
+                .padding(16.dp)
         ) {
             FloatingActionButton(
                 onClick = {
-                    navController.navigate("activity") // Naviguer vers l'onglet AddActivities
+                    navController.navigate("activity")
                 },
                 modifier = Modifier
-                    .align(Alignment.BottomEnd) // Placer le FAB en bas à droite
-                    .size(56.dp), // Taille du bouton
-                containerColor = Color(0xfffaf0e6) // Couleur du fond du bouton
+                    .align(Alignment.BottomEnd)
+                    .size(56.dp),
+                shape = CircleShape,
+                containerColor = Color(0xfffaf0e6)
             ) {
                 Icon(Icons.Filled.Add, contentDescription = "Add Activity", tint = Color.White)
             }
