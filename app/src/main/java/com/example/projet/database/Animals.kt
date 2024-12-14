@@ -15,5 +15,6 @@ data class  Animals(
     @PrimaryKey(autoGenerate = true)
     val idAnimal : Int = 0,
     val idSpecies: Int = 0,
-    val nom : String
+    val nom : String,
+   // val photo : String?
 )
