@@ -6,7 +6,8 @@ import androidx.room.PrimaryKey
 
 @Entity (indices = [Index(value = ["idSpecies"], unique = true)])
 data class  Species(
-    val nom : String
+    val nom : String,
+    val description : String ?
 ) {
     @PrimaryKey(autoGenerate = true)
     var idSpecies: Int = 0

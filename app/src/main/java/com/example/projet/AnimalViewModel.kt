@@ -24,6 +24,7 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
     private val listOccupationDesc = application.resources.getStringArray(R.array.occupationsDesc)
     private val listAnimalsName = application.resources.getStringArray(R.array.animalsName)
     private val listSpeciesName = application.resources.getStringArray(R.array.speciesName)
+    private val listDescription = application.resources.getStringArray(R.array.speciesName)
     var erreurIns= mutableStateOf(0)
 
     fun remplirOccupation() {
@@ -47,7 +48,7 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
                     "On a lancer la bd ? et on appel insert et on a eu ${erreurIns.value}"
                 )
             } else{
-                erreurIns.value = 1
+                erreurIns.value = 3
             }
         }
     }
@@ -73,36 +74,65 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
                     "On a lancer la bd ? et on appel insert et on a eu ${erreurIns.value}"
                 )
             } else {
-                erreurIns.value = 1
+                erreurIns.value = 3
             }
         }
     }
 
     fun remplirSpecies(){
         Log.d("RoomDB", "On lance le remplissage de Species ")
-        for (i in 0..<listSpeciesName.size){
-            addSpecies(name = listSpeciesName[i])
+        for (i in listSpeciesName.indices){
+            addSpecies(name = listSpeciesName[i], desc = listDescription[i])
         }
         Log.d("RoomDB", "a la fin on ")
     }
 
-    fun addSpecies(name:String){
+    fun addSpecies(name:String, desc: String){
         viewModelScope.launch(Dispatchers.IO) {
             val exists = dao.speciesExists(name)
             if (exists == 0) {
-                try {
-                    dao.insertSpecies(Species(nom = name))
-                    erreurIns.value = 2
-                } catch (e: Exception) {
+                if (-1L == dao.insertSpecies(Species(nom = name, description = desc)))
                     erreurIns.value = 1
-                    Log.d(
-                        "RoomDB",
-                        "On a lancer la bd ? et on appel insert et on a eu ${erreurIns.value}"
-                    )
-                    exitProcess(1)
-                }
+                else
+                    erreurIns.value = 2
+                Log.d(
+                    ANIMAL_VIEW_MODEL_TAG,
+                    "On a lancer la bd ? et on appel insert et on a eu ${erreurIns.value}"
+                )
+            } else{
+                erreurIns.value = 3
+            }
+        }
+    }
+
+    fun modifSpecies(id: Int, name:String, desc: String){
+        viewModelScope.launch(Dispatchers.IO) {
+            val exists = dao.speciesExists(name)
+            if (exists == 0){
+                dao.updateSpecies(Species(nom = name, description = desc).apply { idSpecies = id })
+                erreurIns.value = 4
+                Log.d(
+                    ANIMAL_VIEW_MODEL_TAG,
+                    "modif de la bd et on a eu ${erreurIns.value}"
+                )
             } else {
-                erreurIns.value = 1
+                erreurIns.value = 3
+            }
+        }
+    }
+
+    fun modifOccupation(id: Int, name:String, desc: String){
+        viewModelScope.launch(Dispatchers.IO) {
+            val exists = dao.occupationExists(name)
+            if(exists == 0){
+                dao.updateOccupation(Occupation(name = name, description = desc).apply { idOccupation = id })
+                erreurIns.value = 4
+                Log.d(
+                    ANIMAL_VIEW_MODEL_TAG,
+                    "modif de la bd et on a eu ${erreurIns.value}"
+                )
+            } else {
+                erreurIns.value = 3
             }
         }
     }
