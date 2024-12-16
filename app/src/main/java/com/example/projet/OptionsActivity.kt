@@ -198,6 +198,7 @@ fun AddOptionLang(changesRecreationTemp: () -> Unit) {
                     onClick = {
                         PreferencesLoader.changeLangToFrancais()
                         changesRecreationTemp()
+                        PreferencesLoader.applyModification()
                     })
                 DropdownMenuItem(
                     leadingIcon = {Icon(Icons.Filled.EmojiFoodBeverage, contentDescription = null)},
@@ -207,6 +208,7 @@ fun AddOptionLang(changesRecreationTemp: () -> Unit) {
                     onClick = {
                         PreferencesLoader.changeLangToEnglish()
                         changesRecreationTemp()
+                        PreferencesLoader.applyModification()
                     })
             }
         }

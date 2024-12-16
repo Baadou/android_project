@@ -8,6 +8,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.example.projet.ui.theme.PersonalisedText
+import java.util.Locale
 
 val PREF_TAG = "PreferenceLoader"
 private val THEME_KEY = "THEME"
@@ -31,9 +32,14 @@ object PreferencesLoader {
             this.context = context
             sharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             edit = this.sharedPreferences?.edit()
+            getActualTheme()
+            getActualPoliceSize()
+            getActualLang()
         }
     }
 
+    //---------------------------------------------------------------------------------------------//
+    //-----------------------------------------theme-----------------------------------------------//
     private var themeChange = "NONE"
 
     fun getActualTheme(): String {
@@ -54,7 +60,9 @@ object PreferencesLoader {
         Log.d(PREF_TAG, "$newTheme added to the edit")
         edit=edit?.putString(THEME_KEY, newTheme)
     }
+    //---------------------------------------------------------------------------------------------//
 
+    //--------------------------------Taille de la police------------------------------------------//
     private var policeSize = 15
 
     fun getActualPoliceSize() : Int{
@@ -66,20 +74,6 @@ object PreferencesLoader {
         return policeSize
     }
 
-    fun isAtMaxSize(): Boolean {
-        if (policeSize == 21){
-            return true
-        }
-        return false
-    }
-
-    fun isAtMinSize(): Boolean {
-        if (policeSize == 11){
-            return true
-        }
-        return false
-    }
-
     fun modifPoliceSize(size : Int){
         if (sharedPreferences == null) {
             throw IllegalStateException("PreferencesLoader not initialized. Call init(context) first.")
@@ -89,10 +83,34 @@ object PreferencesLoader {
         policeSize = size
     }
 
+    //---------------------------------------------------------------------------------------------//
+
+
+    //------------------------------------------Langue---------------------------------------------//
+
+
     private var lang = Lang.ANG
+
+    private fun getActualLang() : Lang{
+        if (sharedPreferences == null) {
+            throw IllegalStateException("PreferencesLoader not initialized. Call init(context) first.")
+        }
+        var l = sharedPreferences!!.getString(LANG_KEY, "NONE")
+        if(l == "NONE") {
+            l = Locale.getDefault().language
+            Log.d(PREF_TAG, "Lang fetched from device $l")
+            if(l == "fr"){
+                lang = Lang.FR
+            }
+            applyModification()
+        }
+        Log.d(PREF_TAG, "Lang fetched from preferences ${if (lang == Lang.FR) "FR" else "ANG"}")
+        return lang
+    }
+
     private fun changeLang(){
         val newLang = if(lang == Lang.FR) Lang.ANG else Lang.FR
-        Log.d(PREF_TAG, "changing size of th police from ${if (lang == Lang.FR) "FR" else "ANG"} to ${if (newLang == Lang.FR) "FR" else "ANG"}")
+        Log.d(PREF_TAG, "changing the lang from ${if (lang == Lang.FR) "FR" else "ANG"} to ${if (newLang == Lang.FR) "FR" else "ANG"}")
         lang = newLang
         edit = edit?.putString(LANG_KEY, if (lang == Lang.FR) "FR" else "ANG")
     }
@@ -118,6 +136,19 @@ object PreferencesLoader {
         }
     }
 
+    //---------------------------------------------------------------------------------------------//
+
+    //---------------------------------------Police------------------------------------------------//
+
+    fun getActualFont(): FontStyle {
+        return FontStyle.Normal
+    }
+
+    //---------------------------------------------------------------------------------------------//
+
+    //--------------------------------------General------------------------------------------------//
+
+
     fun applyModification() {
         if (sharedPreferences == null) {
             throw IllegalStateException("PreferencesLoader not initialized. Call init(context) first.")
@@ -131,13 +162,6 @@ object PreferencesLoader {
             Log.d(PREF_TAG, "Modification not applied to the preferences edit null")
         }
         //themeChange="CHANGED"
-    }
-
-
-
-
-    fun getActualFont(): FontStyle {
-        return FontStyle.Normal
     }
 
 }
