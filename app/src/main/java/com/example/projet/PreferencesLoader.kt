@@ -2,20 +2,21 @@ package com.example.projet
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
 import android.content.SharedPreferences
 import android.util.Log
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 
 val PREF_TAG = "PreferenceLoader"
 private val THEME_KEY = "THEME"
+private val LANG_KEY = "LANG"
+private val POLICE_SIZE_KEY = "P_SIZE"
 private val PREF_NAME = "userPreferences"
 
 
 @SuppressLint("StaticFieldLeak")
 object PreferencesLoader {
-
-    private var activitySet :Set<String> = emptySet()
 
     private lateinit var context: Context
     private var sharedPreferences: SharedPreferences? = null
@@ -51,6 +52,52 @@ object PreferencesLoader {
         edit=edit?.putString(THEME_KEY, newTheme)
     }
 
+    private var policeSize = 15
+
+    fun getActualPoliceSize() : Int{
+        if (sharedPreferences == null) {
+            throw IllegalStateException("PreferencesLoader not initialized. Call init(context) first.")
+        }
+        policeSize = sharedPreferences!!.getInt(POLICE_SIZE_KEY, 15)
+        Log.d(PREF_TAG, "PoliceSize fetched from preferences $policeSize")
+        return policeSize
+    }
+
+    fun isAtMaxSize(): Boolean {
+        if (policeSize == 21){
+            return true
+        }
+        return false
+    }
+
+    fun isAtMinSize(): Boolean {
+        if (policeSize == 11){
+            return true
+        }
+        return false
+    }
+
+    fun modifPoliceSize(size : Int){
+        if (sharedPreferences == null) {
+            throw IllegalStateException("PreferencesLoader not initialized. Call init(context) first.")
+        }
+        Log.d(PREF_TAG, "changing size of th police from ${policeSize} to $size")
+        edit = edit?.putInt(POLICE_SIZE_KEY, size)
+        policeSize = size
+    }
+
+    private var lang = Lang.FR
+    fun getActuallang(): String {
+        return if (lang == Lang.FR) "FR" else "ANG"
+    }
+    fun changeLang(){
+        val newLang = if(lang == Lang.FR) Lang.ANG else Lang.FR
+        Log.d(PREF_TAG, "changing size of th police from ${if (lang == Lang.FR) "FR" else "ANG"} to ${if (newLang == Lang.FR) "FR" else "ANG"}")
+        lang = newLang
+        edit = edit?.putString(LANG_KEY, if (lang == Lang.FR) "FR" else "ANG")
+    }
+
+
     fun applyModification() {
         if (sharedPreferences == null) {
             throw IllegalStateException("PreferencesLoader not initialized. Call init(context) first.")
@@ -66,4 +113,12 @@ object PreferencesLoader {
         //themeChange="CHANGED"
     }
 
+    fun getActualFont(): FontStyle {
+        return FontStyle.Normal
+    }
+
+}
+
+enum class Lang {
+    FR, ANG;
 }

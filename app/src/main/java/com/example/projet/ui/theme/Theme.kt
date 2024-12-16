@@ -17,7 +17,6 @@ private val DarkColorScheme = darkColorScheme(
     tertiary = darkTertiary,
     surface = darkFourth,
     background = darkBackground
-
 )
 
 private val LightColorScheme = lightColorScheme(
