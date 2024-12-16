@@ -17,9 +17,18 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.BakeryDining
 import androidx.compose.material.icons.filled.Brightness2
 import androidx.compose.material.icons.filled.Brightness6
+import androidx.compose.material.icons.filled.EmojiFoodBeverage
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.sharp.Language
+import androidx.compose.material.icons.twotone.Language
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -29,12 +38,14 @@ import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -74,7 +85,7 @@ class OptionsActivity : ComponentActivity() {
                         .fillMaxSize(),
                         )
                     {
-                        items(2, key = {it} ,  itemContent = {
+                        items(42, key = {it} ,  itemContent = {
                             AddOptions(
                                 it, changesRecreationTemp  = {
                                     activity.recreate()
@@ -114,7 +125,7 @@ fun AddOptionTheme(changesRecreationTemp: () -> Unit) {
             changesRecreationTemp() //Activity.recreate
         },
         icon = { Icon( if (userPref == "DARK") Icons.Filled.Brightness2 else Icons.Filled.Brightness6, "Theme Switcher") },
-        text = { Text(text = "Theme",
+        text = { Text(text = PersonalisedText.getStringFromId(4),
             style = PersonalisedText.getTextStyle()) },
         modifier = Modifier.fillMaxSize().height(60.dp).padding(5.dp),
         containerColor = colorScheme.tertiary,
@@ -125,15 +136,11 @@ fun AddOptionTheme(changesRecreationTemp: () -> Unit) {
 @Composable
 fun AddOptionSizePolice(changesRecreationTemp: () -> Unit, context: Context) {
     HorizontalDivider(modifier =  Modifier.padding(5.dp))
-    //TODO use slider
     var sliderPosition by remember { mutableFloatStateOf(PreferencesLoader.getActualPoliceSize().toFloat()) }
     Slider(
         value = sliderPosition,
         onValueChange = {
             sliderPosition = it
-            //PreferencesLoader.modifPoliceSize(sliderPosition.toInt())
-            //changesRecreationTemp()
-//            PreferencesLoader.applyModification()
                         },
         valueRange = 11f .. 21f,
         steps = 10,
@@ -148,13 +155,62 @@ fun AddOptionSizePolice(changesRecreationTemp: () -> Unit, context: Context) {
         .fillMaxSize(), horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically) {
         item {
-            //PersonalisedText.textFromId(R.string., PreferencesLoader.getLang())
-            Text(text = "Taille du text",
+            Text(text = PersonalisedText.getStringFromId(3),
                 modifier = Modifier.fillMaxSize(),
                 textAlign = TextAlign.Center,
                 style = PersonalisedText.getTextStyle()) }
     }
 
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AddOptionLang(changesRecreationTemp: () -> Unit) {
+    HorizontalDivider(modifier =  Modifier.padding(5.dp))
+    var expanded by remember { mutableStateOf(false) }
+
+    Column(modifier = Modifier.padding(16.dp)) {
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = { expanded = !expanded }
+        ) {
+            TextField(
+                value = PreferencesLoader.getActualLangString(),
+                onValueChange = { },
+                label = {
+                    Text(text = PersonalisedText.getStringFromId(6),
+                    style = PersonalisedText.getTextStyle()) },
+                readOnly = true,
+                modifier = Modifier.fillMaxSize().menuAnchor(),
+                leadingIcon = {Icon(Icons.Filled.Language,contentDescription = null)}
+
+            )
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+
+            ) {
+                DropdownMenuItem(
+                    leadingIcon = {Icon(Icons.Filled.BakeryDining, contentDescription = null)},
+                    text = {
+                        Text(text = PersonalisedText.getStringFromId(7),
+                            style = PersonalisedText.getTextStyle()) },
+                    onClick = {
+                        PreferencesLoader.changeLangToFrancais()
+                        changesRecreationTemp()
+                    })
+                DropdownMenuItem(
+                    leadingIcon = {Icon(Icons.Filled.EmojiFoodBeverage, contentDescription = null)},
+                    text = {
+                        Text(text = PersonalisedText.getStringFromId(8),
+                        style = PersonalisedText.getTextStyle())},
+                    onClick = {
+                        PreferencesLoader.changeLangToEnglish()
+                        changesRecreationTemp()
+                    })
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -174,7 +230,7 @@ fun MediumTopAppBarExample(
         ),
         title = {
             Text(
-                "Parameters",
+                text = PersonalisedText.getStringFromId(5),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = PersonalisedText.getTextStyle()
@@ -207,5 +263,8 @@ fun AddOptions(
     }
     if(i == 1){
         AddOptionSizePolice(changesRecreationTemp, context)
+    }
+    if(i == 2){
+        AddOptionLang (changesRecreationTemp)
     }
 }

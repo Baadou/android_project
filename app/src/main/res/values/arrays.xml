@@ -14,4 +14,37 @@
         <item>Jouer avec l\'animal pour qu\'il s\'amuse</item>
         <item>Nettoyer l\'animal pour qu\'il soit propre</item>
     </string-array>
+    <string-array name="fr">
+        <item>Occupations à venir</item>
+        <item>Vos animaux</item>
+        <item>Ajouter</item>
+        <item>Taille du text</item>
+        <item>Theme</item>
+        <item>Paramètres</item>
+        <item>Langue</item>
+        <item>Francais</item>
+        <item>Anglais</item>
+        <item>Police</item>
+        <item>Exemple pour la police</item>
+        <item></item>
+
+        <item></item>
+    </string-array>
+    <string-array name="eng">
+        <item>Next activities</item>
+        <item>Your pets</item>
+        <item>Add</item>
+        <item>Text size</item>
+        <item>Theme</item>
+        <item>Parameters</item>
+        <item>Language</item>
+        <item>French</item>
+        <item>English</item>
+        <item>Font</item>
+        <item>Sample for the font</item>
+        <item></item>
+
+        <item></item>
+    </string-array>
+
 </resources>

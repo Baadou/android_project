@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import com.example.projet.ui.theme.PersonalisedText
 
 val PREF_TAG = "PreferenceLoader"
 private val THEME_KEY = "THEME"
@@ -14,6 +15,8 @@ private val LANG_KEY = "LANG"
 private val POLICE_SIZE_KEY = "P_SIZE"
 private val PREF_NAME = "userPreferences"
 
+
+//TODO geré la langue en recup local
 
 @SuppressLint("StaticFieldLeak")
 object PreferencesLoader {
@@ -86,17 +89,34 @@ object PreferencesLoader {
         policeSize = size
     }
 
-    private var lang = Lang.FR
-    fun getActuallang(): String {
-        return if (lang == Lang.FR) "FR" else "ANG"
-    }
-    fun changeLang(){
+    private var lang = Lang.ANG
+    private fun changeLang(){
         val newLang = if(lang == Lang.FR) Lang.ANG else Lang.FR
         Log.d(PREF_TAG, "changing size of th police from ${if (lang == Lang.FR) "FR" else "ANG"} to ${if (newLang == Lang.FR) "FR" else "ANG"}")
         lang = newLang
         edit = edit?.putString(LANG_KEY, if (lang == Lang.FR) "FR" else "ANG")
     }
 
+    fun isFrenchLang(): Boolean {
+        return lang == Lang.FR;
+    }
+
+    fun getActualLangString(): String {
+        if(lang == Lang.FR)
+            return PersonalisedText.getStringFromId(7)
+        else return PersonalisedText.getStringFromId(8)
+    }
+
+    fun changeLangToEnglish() {
+        if(isFrenchLang()){
+            changeLang()
+        }
+    }
+    fun changeLangToFrancais() {
+        if(!isFrenchLang()){
+            changeLang()
+        }
+    }
 
     fun applyModification() {
         if (sharedPreferences == null) {
@@ -112,6 +132,9 @@ object PreferencesLoader {
         }
         //themeChange="CHANGED"
     }
+
+
+
 
     fun getActualFont(): FontStyle {
         return FontStyle.Normal

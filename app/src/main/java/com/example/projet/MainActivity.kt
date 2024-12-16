@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
 
         //Init the preferenceLoader for the theme and differents user specific values
         PreferencesLoader.init(this)
-
+        PersonalisedText.initArrays(resources)
         setContent {
             ProjetTheme(
                 dynamicColor = false,
@@ -105,9 +105,9 @@ fun EcranPortrait(activity: Activity) {
                 startDestination = "occupation",
                 modifier = Modifier.padding(innerPadding)
             ){
-                composable("occupation") { OccupationScreen { topBarTitle.value = "Occupations à venir" } }
-                composable("animal") { AnimalScreen{ topBarTitle.value = "Vos animaux" }  }
-                composable("add") { AddScreen{ topBarTitle.value = "AjouterS" }  }
+                composable("occupation") { OccupationScreen { topBarTitle.value = PersonalisedText.getStringFromId(0) } }
+                composable("animal") { AnimalScreen{ topBarTitle.value = PersonalisedText.getStringFromId(1) }  }
+                composable("add") { AddScreen{ topBarTitle.value = PersonalisedText.getStringFromId(2) }  }
             }
         }
 }
