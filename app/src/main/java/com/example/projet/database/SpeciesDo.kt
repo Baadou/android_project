@@ -19,5 +19,5 @@ import androidx.room.ForeignKey
 data class  SpeciesDo(
     val idSpecies: Int = 0,
     val idOccupation: Int,
-    val periodicity : String
+    val periodicity : Int
 )

@@ -52,13 +52,16 @@ interface Dao {
 
     //AnimalsDo
     @Insert
-    suspend fun insertAnimalDo(animalDo: AnimalDo)
+    suspend fun insertAnimalDo(animalDo: AnimalDo) : Long
 
     @Update
     suspend fun updateAnimalDo(animalDo: AnimalDo)
 
     @Delete
     suspend fun deleteAnimalDo(animalDo: AnimalDo)
+
+    @Query("DELETE FROM AnimalDo WHERE idAnimal = :animalId")
+    suspend fun deleteAnimalDoAllOfAnAnimal(animalId: Int)
 
     @Query("Select * from AnimalDo where idAnimal = :idAni")
     fun loadOccupationsOfAnAnimal(idAni: Int) : AnimalDo
@@ -67,8 +70,6 @@ interface Dao {
     @Query("Select * from AnimalDo")
     fun loadAllOccupationsOfAnAnimal() : Flow<List<AnimalDo>>
 
-    @Query("SELECT COUNT(*) FROM Occupation WHERE name = :name")
-    suspend fun occupationExists(name: String): Int
 
     //Occupation
     @Insert
@@ -86,7 +87,8 @@ interface Dao {
     @Query("Select * from Occupation where idOccupation = :idAct")
     fun loadAnOccupation(idAct:Int):Occupation
 
-
+    @Query("SELECT COUNT(*) FROM Occupation WHERE name = :name")
+    suspend fun occupationExists(name: String): Int
 
 
     //SpeciesDo
