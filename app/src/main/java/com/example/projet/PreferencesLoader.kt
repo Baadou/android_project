@@ -22,9 +22,6 @@ private val FONT_KEY = "FONT"
 
 private val PREF_NAME = "userPreferences"
 
-
-//TODO geré la langue en recup local
-
 @SuppressLint("StaticFieldLeak")
 object PreferencesLoader {
 
