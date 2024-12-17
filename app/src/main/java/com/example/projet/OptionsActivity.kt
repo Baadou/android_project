@@ -10,7 +10,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material.icons.Icons
@@ -28,9 +33,9 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MediumTopAppBar
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -128,7 +133,7 @@ fun AddOptionTheme(changesRecreationTemp: () -> Unit) {
 }
 
 @Composable
-fun AddOptionSizePolice(changesRecreationTemp: () -> Unit, context: Context) {
+fun AddOptionSizePolice(changesRecreationTemp: () -> Unit) {
     HorizontalDivider(modifier =  Modifier.padding(5.dp))
     var sliderPosition by remember { mutableFloatStateOf(PreferencesLoader.getActualPoliceSize().toFloat()) }
     Slider(
@@ -177,7 +182,7 @@ fun AddOptionLang(changesRecreationTemp: () -> Unit) {
                     Text(text = PersonalisedText.getStringFromId(6),
                         style = PersonalisedText.getTextStyle())},
                 readOnly = true,
-                modifier = Modifier.fillMaxSize().menuAnchor(),
+                modifier = Modifier.fillMaxSize().menuAnchor(MenuAnchorType.PrimaryEditable, true),
                 leadingIcon = {Icon(Icons.Filled.Language,contentDescription = null)},
                 textStyle = PersonalisedText.getTextStyleUnderText(colorScheme),
 
@@ -234,7 +239,7 @@ fun AddOptionFont(changesRecreationTemp: () -> Unit) {
                     Text(text = PersonalisedText.getStringFromId(9),
                         style = PersonalisedText.getTextStyle()) },
                 readOnly = true,
-                modifier = Modifier.fillMaxSize().menuAnchor(),
+                modifier = Modifier.fillMaxSize().menuAnchor(MenuAnchorType.PrimaryEditable, true),
                 leadingIcon = {Icon(Icons.Filled.FontDownload,contentDescription = null)},
                 textStyle = PersonalisedText.getTextStyleUnderText(colorScheme)
             )
@@ -277,7 +282,7 @@ fun MediumTopAppBar(
 ) {
     MediumTopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = colorScheme.surface,
             titleContentColor = colorScheme.primary,),
         title = {
             Text(
@@ -315,7 +320,7 @@ fun AddOptions(
         AddOptionTheme(changesRecreationTemp)
     }
     if(i == 1){
-        AddOptionSizePolice(changesRecreationTemp, context)
+        AddOptionSizePolice(changesRecreationTemp)
     }
     if(i == 2){
         AddOptionLang (changesRecreationTemp)
