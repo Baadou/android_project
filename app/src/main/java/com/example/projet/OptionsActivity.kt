@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
@@ -16,16 +15,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BakeryDining
 import androidx.compose.material.icons.filled.Brightness2
 import androidx.compose.material.icons.filled.Brightness6
 import androidx.compose.material.icons.filled.EmojiFoodBeverage
+import androidx.compose.material.icons.filled.FontDownload
 import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.sharp.Language
-import androidx.compose.material.icons.twotone.Language
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -33,6 +28,7 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Scaffold
@@ -55,11 +51,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.projet.ui.theme.PersonalisedText
 import com.example.projet.ui.theme.ProjetTheme
-
-//TODO taille de police a mettre dans les pref
 
 //TODO select de theme colors
 
@@ -78,7 +71,7 @@ class OptionsActivity : ComponentActivity() {
                 val context = LocalContext.current
                 Scaffold(
                     modifier = Modifier.statusBarsPadding().fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
-                    topBar = { MediumTopAppBarExample(this, intent = intent, scrollBehavior) },
+                    topBar = { MediumTopAppBar(this, intent = intent, scrollBehavior) },
                 ) { innerPadding ->
                     LazyColumn (modifier = Modifier
                         .padding(innerPadding).padding(start = 5.dp, bottom = 15.dp,top = 15.dp, end = 5.dp)
@@ -114,6 +107,7 @@ class OptionsActivity : ComponentActivity() {
 
 @Composable
 fun AddOptionTheme(changesRecreationTemp: () -> Unit) {
+    HorizontalDivider(modifier =  Modifier.padding(start =5.dp, end = 5.dp, bottom = 5.dp))
     val userPref = PreferencesLoader.getActualTheme()
     ExtendedFloatingActionButton(
         onClick = {
@@ -129,7 +123,7 @@ fun AddOptionTheme(changesRecreationTemp: () -> Unit) {
             style = PersonalisedText.getTextStyle()) },
         modifier = Modifier.fillMaxSize().height(60.dp).padding(5.dp),
         containerColor = colorScheme.tertiary,
-        contentColor = colorScheme.secondary 
+        contentColor = colorScheme.onSurface
     )
 }
 
@@ -148,7 +142,8 @@ fun AddOptionSizePolice(changesRecreationTemp: () -> Unit, context: Context) {
             PreferencesLoader.modifPoliceSize(sliderPosition.toInt())
             changesRecreationTemp()
             PreferencesLoader.applyModification()
-        }
+        },
+        modifier = Modifier.padding(start = 15.dp, end = 15.dp)
 
     )
     LazyRow (modifier = Modifier.padding(5.dp)
@@ -174,27 +169,30 @@ fun AddOptionLang(changesRecreationTemp: () -> Unit) {
             expanded = expanded,
             onExpandedChange = { expanded = !expanded }
         ) {
+
             TextField(
                 value = PreferencesLoader.getActualLangString(),
                 onValueChange = { },
                 label = {
                     Text(text = PersonalisedText.getStringFromId(6),
-                    style = PersonalisedText.getTextStyle()) },
+                        style = PersonalisedText.getTextStyle())},
                 readOnly = true,
                 modifier = Modifier.fillMaxSize().menuAnchor(),
-                leadingIcon = {Icon(Icons.Filled.Language,contentDescription = null)}
+                leadingIcon = {Icon(Icons.Filled.Language,contentDescription = null)},
+                textStyle = PersonalisedText.getTextStyleUnderText(colorScheme),
 
             )
             ExposedDropdownMenu(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
 
-            ) {
+                ) {
                 DropdownMenuItem(
                     leadingIcon = {Icon(Icons.Filled.BakeryDining, contentDescription = null)},
                     text = {
                         Text(text = PersonalisedText.getStringFromId(7),
-                            style = PersonalisedText.getTextStyle()) },
+                            style = PersonalisedText.getTextStyle(),
+                            color = colorScheme.tertiary) },
                     onClick = {
                         PreferencesLoader.changeLangToFrancais()
                         changesRecreationTemp()
@@ -204,7 +202,8 @@ fun AddOptionLang(changesRecreationTemp: () -> Unit) {
                     leadingIcon = {Icon(Icons.Filled.EmojiFoodBeverage, contentDescription = null)},
                     text = {
                         Text(text = PersonalisedText.getStringFromId(8),
-                        style = PersonalisedText.getTextStyle())},
+                            style = PersonalisedText.getTextStyle(),
+                            color = colorScheme.tertiary)},
                     onClick = {
                         PreferencesLoader.changeLangToEnglish()
                         changesRecreationTemp()
@@ -215,21 +214,71 @@ fun AddOptionLang(changesRecreationTemp: () -> Unit) {
     }
 }
 
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MediumTopAppBarExample(
+fun AddOptionFont(changesRecreationTemp: () -> Unit) {
+    HorizontalDivider(modifier =  Modifier.padding(5.dp))
+    var expanded by remember { mutableStateOf(false) }
+
+    Column(modifier = Modifier.padding(16.dp)) {
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = { expanded = !expanded }
+        ) {
+
+            TextField(
+                value = PreferencesLoader.getActualFont().toString().removePrefix("FontFamily."),
+                onValueChange = { },
+                label = {
+                    Text(text = PersonalisedText.getStringFromId(9),
+                        style = PersonalisedText.getTextStyle()) },
+                readOnly = true,
+                modifier = Modifier.fillMaxSize().menuAnchor(),
+                leadingIcon = {Icon(Icons.Filled.FontDownload,contentDescription = null)},
+                textStyle = PersonalisedText.getTextStyleUnderText(colorScheme)
+            )
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+
+                ) {
+                val fonts = PreferencesLoader.FONT.entries
+                fonts.forEach { font ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = font.font.toString().removePrefix("FontFamily.")
+                                        + ": " +
+                                        PersonalisedText.getStringFromId(10),
+                                style = PersonalisedText.getTextStyle(),
+                                fontFamily = font.font,
+                                color = colorScheme.tertiary) },
+                        onClick = {
+                            if(PreferencesLoader.changeFont(font)){
+                                changesRecreationTemp()
+                                PreferencesLoader.applyModification()
+                            }
+                            expanded = false
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MediumTopAppBar(
     activity: Activity,
     intent: Intent,
     scrollBehavior: TopAppBarScrollBehavior
 ) {
     MediumTopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = colorScheme.background,
-            titleContentColor = colorScheme.primary,
-            actionIconContentColor = colorScheme.tertiary,
-            scrolledContainerColor = colorScheme.secondary,
-            navigationIconContentColor = colorScheme.secondary
-        ),
+            containerColor = MaterialTheme.colorScheme.surface,
+            titleContentColor = colorScheme.primary,),
         title = {
             Text(
                 text = PersonalisedText.getStringFromId(5),
@@ -245,7 +294,9 @@ fun MediumTopAppBarExample(
             }) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back to home page"
+                    contentDescription = "Back to home page",
+                    tint = colorScheme.primary
+
                 )
             }
         },
@@ -268,5 +319,8 @@ fun AddOptions(
     }
     if(i == 2){
         AddOptionLang (changesRecreationTemp)
+    }
+    if(i == 3){
+        AddOptionFont (changesRecreationTemp)
     }
 }

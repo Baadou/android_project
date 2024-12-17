@@ -14,17 +14,19 @@ import com.example.projet.PreferencesLoader
 private val DarkColorScheme = darkColorScheme(
     primary = darkPrimary,
     secondary = darkSecondary,
-    tertiary = darkTertiary,
-    surface = darkFourth,
-    background = darkBackground
+    tertiary = darkThird,
+    surface = darkSurface,
+    background = darkBackground,
+    onSurface = darkOnSurface
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = lightPrimary,
     secondary = lightSecondary,
     tertiary = lightTertiary,
-    surface = lightFourth,
-    background = lightBackground
+    surface = lightSurface,
+    background = lightBackground,
+    onSurface = lightOnSurface
 )
 
 const val THEME_TAG = "Theme"
