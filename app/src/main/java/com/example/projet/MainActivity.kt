@@ -89,6 +89,9 @@ import com.example.projet.database.Animals
 import com.example.projet.database.Occupation
 import com.example.projet.database.Species
 import com.example.projet.ui.theme.PersonalisedText
+import com.example.projet.database.Animals
+import com.example.projet.database.Occupation
+import com.example.projet.database.Species
 import com.example.projet.ui.theme.ProjetTheme
 
 
@@ -411,6 +414,446 @@ fun formOccSpe(
             }
         }
     )
+}
+
+@Composable
+fun formAnimal(
+    title: String,
+    labelText : String,
+    nomAnimal: String,
+    modif : Boolean,
+    esp : Int,
+    idAnimal: Int,
+    occ : List<Int>,
+    model: AnimalViewModel = viewModel(),
+    onDismissRequest: () -> Unit,
+    addAni: (String, Int, List<Int>) -> Unit,
+    onEditClick: () -> Unit = {},
+){
+    var nom by remember { mutableStateOf(nomAnimal) }
+    var idEsp = remember { mutableStateOf(esp) }
+    val listOcc = remember { mutableStateListOf<Int>().apply { addAll(occ) } }
+    val listSpecies = model.species.collectAsState(initial = emptyList()).value
+    val listOccupation = model.occupations.collectAsState(initial = emptyList()).value
+    val listOccupationAnimal = model.occupationAnimals.collectAsState(initial = emptyList()).value
+    val isFormValid = nom.isNotBlank() && idEsp.value != 0
+    var formOcc by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        confirmButton = {
+            if (modif) {
+                Button(
+                    onClick = {
+                        addAni(nom, idEsp.value, listOcc.toList())
+                    },
+                    enabled = isFormValid
+                ) {
+                    Text(text = "Valider")
+                }}
+        },
+        dismissButton = {
+            if (modif) {
+                Button(onClick = onDismissRequest) {
+                    Text(text = "Annuler")
+                }}
+        },
+        title = { Text(text = title) },
+        text = {
+            Column {
+                if (!modif) {
+                    Text(text = "Nom : $nom", style = MaterialTheme.typography.bodyLarge)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(text = "Espece : ${listSpecies.find { it.idSpecies == idEsp.value }?.nom}", style = MaterialTheme.typography.bodyLarge)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(text = "Activités :", style = MaterialTheme.typography.bodyLarge)
+                    listOcc.forEach { idOcc ->
+                        val periodicity =
+                            listOccupationAnimal.find { it.idAnimal == idAnimal && idOcc == it.idOccupation }?.periodicity
+                        if (periodicity != null) {
+                            Text(
+                                text = "${listOccupation.find { it.idOccupation == idOcc }?.name} à ${periodicity / 60}h${periodicity % 60}",
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    IconButton(onClick = onEditClick) {
+                        Icon(Icons.Default.Edit, contentDescription = "Modifier")
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .clickable { formOcc = true }
+                            .padding(4.dp)
+                    ) {
+                        Icon(Icons.Default.Settings, contentDescription = "Modifier Activités")
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Modifier les activités",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                } else {
+                    TextField(
+                        value = nom,
+                        onValueChange = { nom = it },
+                        label = { Text(labelText) },
+                        isError = model.erreurIns.value == 3,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (model.erreurIns.value == 3) {
+                        Text(
+                            text = "Ce nom existe déjà",
+                            color = Color.Red,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(start = 16.dp, top = 4.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(text = "Espèce", style = MaterialTheme.typography.bodyMedium)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    var rollSpe by remember { mutableStateOf(false) }
+                    Box {
+                        Button(onClick = { rollSpe = !rollSpe }) {
+                            Text(
+                                text = listSpecies.find { it.idSpecies == idEsp.value }?.nom
+                                    ?: "Choisir une espèce"
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = rollSpe,
+                            onDismissRequest = { rollSpe = false }
+                        ) {
+                            listSpecies.forEach { species ->
+                                DropdownMenuItem(
+                                    text = { Text(species.nom) },
+                                    onClick = {
+                                        idEsp.value = species.idSpecies
+                                        rollSpe = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                    Text(text = "Activités", style = MaterialTheme.typography.bodyMedium)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    var rollOcc by remember { mutableStateOf(false) }
+                    Box {
+                        Button(onClick = { rollOcc = !rollOcc }) {
+                            Text(text = "Ajouter des activités (${listOcc.size})")
+                        }
+                        DropdownMenu(
+                            expanded = rollOcc,
+                            onDismissRequest = { rollOcc = false }
+                        ) {
+                            listOccupation.forEach { occupation ->
+                                val isSelected =
+                                    occupation.idOccupation in listOcc
+                                DropdownMenuItem(
+                                    text = {
+                                        Row {
+                                            Checkbox(
+                                                checked = isSelected,
+                                                onCheckedChange = null
+                                            )
+                                            Spacer(modifier = Modifier.width(8.dp))
+                                            Text(occupation.name)
+                                        }
+                                    },
+                                    onClick = {
+                                        if (isSelected) {
+                                            listOcc.remove(occupation.idOccupation)
+                                        } else {
+                                            listOcc.add(occupation.idOccupation)
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    )
+    if(formOcc){
+        modifOccAnimal(id = idAnimal,
+            model = model,
+            onDismissRequest = { formOcc = false },
+            onSave = { updatedActivities ->
+                listOcc.clear()
+                listOcc.addAll(updatedActivities)
+                formOcc = false
+            })
+    }
+}
+
+@Composable
+fun modifOccAnimal(
+    id: Int,
+    model: AnimalViewModel = viewModel(),
+    onDismissRequest: () -> Unit,
+    onSave: (List<Int>) -> Unit
+){
+    Log.d("test, test", "test $id")
+    val listAllOccupationAnimals = model.occupationAnimals.collectAsState(initial = emptyList()).value
+    val listOccupationAnimal = listAllOccupationAnimals.filter { it.idAnimal == id }.map { it.idOccupation }
+    val listOccupation = model.occupations.collectAsState(initial = emptyList()).value
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        confirmButton = {
+            Button(onClick = { onSave(listOccupationAnimal) }) {
+                Text("Sauvegarder")
+            }
+        },
+        dismissButton = {
+            Button(onClick = onDismissRequest) {
+                Text("Annuler")
+            }
+        },
+        title = { Text("Modifier les Activités") },
+        text = {
+            LazyColumn(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(listOccupationAnimal.size) { occId ->
+                    Log.d("test", "$occId")
+                    val occupation = listOccupation.find { it.idOccupation == occId }
+                    val occupationDetails = listAllOccupationAnimals.find {
+                        it.idAnimal == id && it.idOccupation == occId
+                    }
+                    Column {
+                        Text(
+                            text = occupation?.name ?: "Activité inconnue",
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = occupation?.description ?: "Pas de description",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        val periodicity = occupationDetails?.periodicity
+                        if (periodicity != null) {
+                            Text(
+                                text = "Rappel : ${periodicity / 60}h${periodicity % 60}m",
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    )
+}
+
+
+@Composable
+fun listSpecies(model: AnimalViewModel = viewModel()) {
+    val species by model.species.collectAsState(initial = emptyList())
+    var showForm by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    var editForm by remember { mutableStateOf(false) }
+    var titre by remember { mutableStateOf("Détails de l'espèce") }
+    var pickSpecies by remember { mutableStateOf<Species?>(null) }
+    Box(modifier = Modifier.fillMaxSize()) {
+        LazyColumn {
+            itemsIndexed(species) { index, spe ->
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6)),
+                    modifier = Modifier
+                        .clickable {
+                            pickSpecies = spe
+                            showForm = true
+                            editForm = false
+                        }
+                    ) {
+                    Row {
+                        Text(
+                            text = spe.nom,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.displaySmall
+                        )
+                        IconButton(
+                            onClick = {
+                                model.suppSpecies(spe)
+                            }
+                        ) {
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = "Supprimer l'espèce",
+                                tint = Color.Black
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        FloatingActionButton(
+            onClick = { showForm = true
+                pickSpecies = null },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp),
+            shape = CircleShape,
+            containerColor = Color(0xfff1b0a1)
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = "Add Species", tint = Color.White)
+        }
+        if (showForm && pickSpecies == null) {
+            formOccSpe(
+                nomOccSpe = "",
+                descriptionOccSpe = "",
+                title = "Ajouter une espèce",
+                labelText = "Nom de l'espèce",
+                descriptionText = "Description de l'espèce",
+                modif = true,
+                onDismissRequest = { showForm = false },
+                addOccSpe = { name, description ->
+                    model.addSpecies(name, description)
+                    showForm = false
+                }
+            )
+        } else if(showForm){
+            formOccSpe(
+                title = "Modifier une espèce",
+                labelText = "Nom de l'espèce",
+                descriptionText = "Description de l'espèce",
+                nomOccSpe = pickSpecies?.nom ?: "",
+                descriptionOccSpe = pickSpecies?.description ?: "",
+                onDismissRequest = { showForm = false },
+                modif = editForm,
+                onEditClick = {
+                    editForm = true
+                    titre = "Modifier une espèce"
+                },
+                addOccSpe = { name, description ->
+                    model.modifSpecies(pickSpecies!!.idSpecies, name, description)
+                    showForm = false
+                }
+            )
+        }
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
+        checkAjout(snackbarHostState = snackbarHostState)
+    }
+}
+
+
+@Composable
+fun AnimalScreen(model: AnimalViewModel = viewModel()) {
+    var showForm by remember { mutableStateOf(false) }
+    var editForm by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    var pickAnimal by remember { mutableStateOf<Animals?>(null) }
+    val listOccPick = remember { mutableStateListOf<Int>() }
+    var titre by remember { mutableStateOf("Détails de l'animal") }
+    val ani by model.animals.collectAsState(initial = emptyList())
+    val occupationAnimalsList = model.occupationAnimals.collectAsState(initial = emptyList()).value
+    Box (modifier = Modifier.fillMaxSize()) {
+        LazyColumn {
+            itemsIndexed(ani) { index, anis ->
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6)),
+                    modifier = Modifier
+                        .clickable {
+                            pickAnimal = anis
+                            showForm = true
+                            editForm = false
+                            listOccPick.clear()
+                            listOccPick.addAll(occupationAnimalsList.filter { it.idAnimal == anis.idAnimal }.map { it.idOccupation })
+                        }) {
+                    Row {
+                        Text(
+                            text = anis.nom,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.displaySmall
+                        )
+                        IconButton(
+                            onClick = {
+                                model.suppAnimal(anis)
+                            }
+                        ) {
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = "Supprimer l'animal",
+                                tint = Color.Black
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        FloatingActionButton(
+            onClick = {
+                pickAnimal = null
+                showForm = true
+                listOccPick.clear()},
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp),
+            shape = CircleShape,
+            containerColor = Color(0xfff1b0a1)
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = "Add Species", tint = Color.White)
+        }
+        if(showForm && pickAnimal == null){
+            formAnimal(
+                title = "Ajouter un animal",
+                labelText = "Nom de l'animal",
+                nomAnimal = "",
+                modif = true,
+                idAnimal = 0,
+                onDismissRequest = { showForm = false },
+                esp = 0,
+                occ = listOccPick,
+                addAni = { name, idSpecies, idOccupation  ->
+                    model.addAnimal(name, idSpecies, idOccupation)
+                    showForm = false
+                }
+            )
+        } else if(showForm){
+            formAnimal(
+                title = titre,
+                labelText = "Nom de l'animal",
+                nomAnimal = pickAnimal?.nom ?: "",
+                idAnimal = pickAnimal?.idAnimal ?: 0,
+                modif = editForm,
+                onDismissRequest = { showForm = false },
+                onEditClick = {
+                    editForm = true
+                    titre = "Modifier un animal"
+                },
+                esp = pickAnimal?.idSpecies ?: 0,
+                occ = listOccPick,
+                addAni = { name, idSpecies, idOccupation  ->
+                    model.modifAnimal(pickAnimal!!.idAnimal, name, idSpecies, idOccupation)
+                    showForm = false
+                },
+            )
+        }
+    }
+}
+
+
+
+@Composable
+fun OccupationScreen(model: AnimalViewModel = viewModel()) {
+//    val occ by model.occupationAnimals.collectAsState(initial = emptyList())
+//    LazyColumn() {
+//        itemsIndexed(occ) { index, occs ->
+//            Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6))) {
+//                Row {
+//                    Text(
+//                        text = occs.description,
+//                        modifier = Modifier.weight(1f),
+//                        style = MaterialTheme.typography.displaySmall
+//                    )
+//                }
+//            }
+//        }
+//    }
 }
 
 @Composable
