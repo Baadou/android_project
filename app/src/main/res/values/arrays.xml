@@ -57,10 +57,6 @@
         <item>Nom de l\'espece</item>
         <item>Description de l\'espece</item>
         <item>Modifier une espèce</item>
-        <item></item>
-
-
-        <item></item>
     </string-array>
     <string-array name="eng">
         <item>Next activities</item>
@@ -103,10 +99,6 @@
         <item>Species name</item>
         <item>Species description</item>
         <item>Modify a species</item>
-
-        <item></item>
-
-        <item></item>
     </string-array>
 
     <string-array name="animalsName">
