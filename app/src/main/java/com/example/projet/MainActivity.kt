@@ -10,9 +10,15 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Settings
@@ -20,6 +26,7 @@ import androidx.compose.material.icons.filled.SportsBaseball
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -37,7 +44,9 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -87,7 +96,7 @@ fun AppScreen(
         EcranPortrait(activity)
     } else {
         Log.d(MAIN_TAG, "Loading in paysage mod")
-        MonEcranPaysage()
+        MonEcranPaysage(activity)
     }
 }
 
@@ -210,5 +219,49 @@ fun AppTopBar(activity: Activity, topBarTitle: MutableState<String>) {
 
 
 @Composable
-fun MonEcranPaysage() {
+fun MonEcranPaysage(activity: Activity) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val navController = rememberNavController()
+    val topBarTitle = remember { mutableStateOf("Accueil") }
+    Scaffold(
+        topBar = { AppTopBar(activity,topBarTitle) },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { padding ->
+        Row(modifier = Modifier // Ajouter un padding en haut pour pousser les éléments sous la TopAppBar
+            .padding(padding)) {
+            Box(modifier = Modifier
+                .weight(1f)
+                .background(Color.Blue)
+                .fillMaxHeight().fillMaxHeight()
+            ) {
+                AnimalScreen {  }
+            }
+            Box(modifier = Modifier
+                .weight(1f)
+                .background(Color.Red)
+                .fillMaxHeight()
+            ) {
+                OccupationScreen {  }
+            }
+        }
+
+        // Floating Action Button (FAB) pour accéder à AddActivity
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp) // Ajouter un padding autour du FAB
+        ) {
+            FloatingActionButton(
+                onClick = {
+                    navController.navigate("activity") // Naviguer vers l'onglet AddActivities
+                },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd) // Placer le FAB en bas à droite
+                    .size(56.dp), // Taille du bouton
+                containerColor = Color.Blue // Couleur du fond du bouton
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = "Add Activity", tint = Color.White)
+            }
+        }
+    }
 }
