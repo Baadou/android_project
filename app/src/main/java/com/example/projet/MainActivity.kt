@@ -31,6 +31,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -55,6 +56,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.WindowWidthSizeClass
+import com.example.projet.ui.theme.PersonalisedText
 import com.example.projet.ui.theme.ProjetTheme
 
 
@@ -69,7 +71,7 @@ class MainActivity : ComponentActivity() {
 
         //Init the preferenceLoader for the theme and differents user specific values
         PreferencesLoader.init(this)
-
+        PersonalisedText.initArrays(resources)
         setContent {
             ProjetTheme(
                 dynamicColor = false,
@@ -113,9 +115,9 @@ fun EcranPortrait(activity: Activity) {
                 startDestination = "occupation",
                 modifier = Modifier.padding(innerPadding)
             ){
-                composable("occupation") { OccupationScreen { topBarTitle.value = "Occupations à venir" } }
-                composable("animal") { AnimalScreen{ topBarTitle.value = "Vos animaux" }  }
-                composable("add") { AddScreen{ topBarTitle.value = "AjouterS" }  }
+                composable("occupation") { OccupationScreen { topBarTitle.value = PersonalisedText.getStringFromId(0) } }
+                composable("animal") { AnimalScreen{ topBarTitle.value = PersonalisedText.getStringFromId(1) }  }
+                composable("add") { AddScreen{ topBarTitle.value = PersonalisedText.getStringFromId(2) }  }
             }
         }
 }
@@ -142,19 +144,36 @@ fun OccupationScreen(function: () -> Unit) {
 }
 
 @Composable
-fun AppBottomBar(navController: NavHostController) =  NavigationBar {
+fun AppBottomBar(navController: NavHostController) =  NavigationBar (
+    containerColor = MaterialTheme.colorScheme.surface) {
+
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
     NavigationBarItem(selected = currentRoute == "animal",
         onClick = { navController.navigate("animal") { popUpTo("occupation") } },
-        icon = { Icon(Icons.Filled.Pets, "animals") })
+        icon = { Icon(Icons.Filled.Pets, "animals") },
+        colors = NavigationBarItemDefaults.colors(
+            selectedIconColor = MaterialTheme.colorScheme.primary,
+            unselectedIconColor = MaterialTheme.colorScheme.primary,
+            indicatorColor = MaterialTheme.colorScheme.onSurface
+        ))
     NavigationBarItem(selected = currentRoute == "occupation",
         onClick = { navController.navigate("occupation") { launchSingleTop = true } },
-        icon = { Icon(Icons.Filled.SportsBaseball, "occupation") })
+        icon = { Icon(Icons.Filled.SportsBaseball, "occupation") },
+        colors = NavigationBarItemDefaults.colors(
+            selectedIconColor = MaterialTheme.colorScheme.primary,
+            unselectedIconColor = MaterialTheme.colorScheme.primary,
+            indicatorColor = MaterialTheme.colorScheme.onSurface
+        ))
     NavigationBarItem(selected = currentRoute == "add",
         onClick = { navController.navigate("add") { popUpTo("occupation") } },
-        icon = { Icon(Icons.Filled.AddCircle, "add") })
+        icon = { Icon(Icons.Filled.AddCircle, "add") },
+        colors = NavigationBarItemDefaults.colors(
+            selectedIconColor = MaterialTheme.colorScheme.primary,
+            unselectedIconColor = MaterialTheme.colorScheme.primary,
+            indicatorColor = MaterialTheme.colorScheme.onSurface
+        ))
 }
 
 @Composable
@@ -170,14 +189,15 @@ fun AppTopBar(activity: Activity, topBarTitle: MutableState<String>) {
     }
     CenterAlignedTopAppBar(
         colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-            containerColor = MaterialTheme.colorScheme.secondary,
+            containerColor = MaterialTheme.colorScheme.surface,
             titleContentColor = MaterialTheme.colorScheme.primary,
         ),
         title = {
             Text(
                 topBarTitle.value,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                style = PersonalisedText.getTextStyle()
             )
         },
         navigationIcon = {
