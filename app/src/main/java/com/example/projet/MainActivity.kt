@@ -121,10 +121,6 @@ fun AppScreen(
     model: AnimalViewModel = viewModel())
 {
     val snackbarHostState = remember { SnackbarHostState() }
-    LaunchedEffect(Unit) {
-        model.remplirOccupation()
-        model.remplirSpecies()
-    }
     CheckAjout(snackbarHostState = snackbarHostState)
     if (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.COMPACT || orientation == Configuration.ORIENTATION_PORTRAIT) {
         Log.d(MAIN_TAG, "Loading in portrait mod")
