@@ -11,8 +11,10 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -23,13 +25,17 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BakeryDining
 import androidx.compose.material.icons.filled.Brightness2
 import androidx.compose.material.icons.filled.Brightness6
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EmojiFoodBeverage
 import androidx.compose.material.icons.filled.FontDownload
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -64,6 +70,8 @@ import com.example.projet.ui.theme.ProjetTheme
 var OPTION_ACT_TAG = "OptionAct"
 
 class OptionsActivity : ComponentActivity() {
+
+
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,6 +85,11 @@ class OptionsActivity : ComponentActivity() {
                 Scaffold(
                     modifier = Modifier.statusBarsPadding().fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
                     topBar = { MediumTopAppBar(this, intent = intent, scrollBehavior) },
+                    bottomBar = {
+                        BottomResetButton(changesRecreationTemp  = {
+                            activity.recreate()
+                            activity.setResult(RESULT_OK, intent) })
+                    }
                 ) { innerPadding ->
                     LazyColumn (modifier = Modifier
                         .padding(innerPadding).padding(start = 5.dp, bottom = 15.dp,top = 15.dp, end = 5.dp)
@@ -308,6 +321,33 @@ fun MediumTopAppBar(
         actions = {},
         scrollBehavior = scrollBehavior
     )
+}
+
+@Composable
+private fun BottomResetButton(changesRecreationTemp: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth() // Remplit tout l'écran
+            .padding(16.dp).height(45.dp), // Ajoute une marge autour du bouton
+        contentAlignment = Alignment.BottomEnd // Positionne le contenu en bas à droite
+    ) {
+        ExtendedFloatingActionButton(
+            onClick = {
+                PreferencesLoader.resetPrefToDefault()
+                changesRecreationTemp() //Activity.recreate
+            },
+            icon = { Icon(Icons.Filled.RestartAlt, "Reset preferences") },
+            text = {
+                Text(
+                    text = PersonalisedText.getStringFromId(40),
+                    style = PersonalisedText.getTextStyle()
+                )
+            },
+            modifier = Modifier.height(42.dp).padding(5.dp),
+            containerColor = colorScheme.tertiary,
+            contentColor = colorScheme.onSurface
+        )
+    }
 }
 
 @Composable

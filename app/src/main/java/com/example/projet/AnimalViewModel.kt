@@ -12,7 +12,6 @@ import com.example.projet.database.AnimalsDB
 import com.example.projet.database.Species
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlin.system.exitProcess
 
 //CLASS PAR LA QUELLE ON FAIT LES APPEL A LA BDD IL FAUT PASSER PAR ICI
 //Des quil y a besoin d'une nouvelle requete on passe parici une nouvelle fun ou var combiner a une fonction du DOA + de la table en question
@@ -53,14 +52,6 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
             }
         }
     }
-
-//    fun remplirAnimal(){
-//        Log.d("RoomDB", "On lance le remplissage de Animals ")
-//        for (i in 0..<listAnimalsName.size){
-//            addAnimal(idSpecies = i+1,name = listAnimalsName[i], )
-//        }
-//        Log.d("RoomDB", "a la fin on ")
-//    }
 
     fun addAnimal(name:String, idSpecies: Int, idOccupation: List<Int>){
         viewModelScope.launch(Dispatchers.IO) {
@@ -127,14 +118,6 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
                 "On a lancer la bd ? et on appel insert et on a eu ${erreurIns.value}"
             )
         }
-    }
-
-    fun remplirSpecies(){
-        Log.d("RoomDB", "On lance le remplissage de Species ")
-        for (i in listSpeciesName.indices){
-            addSpecies(name = listSpeciesName[i], desc = listDescription[i])
-        }
-        Log.d("RoomDB", "a la fin on ")
     }
 
     fun addSpecies(name:String, desc: String){

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Resources
 import android.util.Log
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.Typeface
@@ -109,9 +110,15 @@ object PreferencesLoader {
 
     private fun changeLang(){
         val newLang = if(lang == Lang.FR) Lang.ANG else Lang.FR
-        Log.d(PREF_TAG, "changing the lang from ${if (lang == Lang.FR) "FR" else "ANG"} to ${if (newLang == Lang.FR) "FR" else "ANG"}")
+        Log.d(PREF_TAG, "changing the lang from ${lang.string} to ${newLang.string}")
         lang = newLang
-        edit = edit?.putString(LANG_KEY, if (lang == Lang.FR) "FR" else "ANG")
+        edit = edit?.putString(LANG_KEY, lang.string)
+    }
+
+    private fun changeLang(newLang: Lang) {
+        Log.d(PREF_TAG, "changing the lang from ${lang.string} to ${newLang.string} (by hand)")
+        lang = newLang
+        edit = edit?.putString(LANG_KEY, lang.string)
     }
 
     fun isFrenchLang(): Boolean {
@@ -136,8 +143,9 @@ object PreferencesLoader {
     }
 
 
-    enum class Lang {
-        FR, ANG;
+    enum class Lang (val string: String) {
+        FR("FR"),
+        ANG("ANG");
     }
     //---------------------------------------------------------------------------------------------//
 
@@ -234,6 +242,32 @@ object PreferencesLoader {
         Log.d(PREF_TAG, "data fetched from preferences for $key (if -42 -> this pref does not exist) $res")
         return res
     }
+
+    fun resetPrefToDefault(){
+        //set to defaults different
+
+        //font
+        changeFont(FONT.DEFAULT)
+
+        //Lang
+        val l = Locale.getDefault().language
+        Log.d(PREF_TAG, "Lang fetched from device $l")
+        if(l == "fr"){
+            lang = Lang.FR
+        } else {
+            lang = Lang.ANG
+        }
+        changeLang(Lang.FR)
+
+        //Font size
+        modifPoliceSize(15)
+
+        //Theme
+        modificationTheme(newTheme = "NONE")
+
+        applyModification()
+    }
+
 
 
 }

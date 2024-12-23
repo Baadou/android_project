@@ -57,6 +57,7 @@
         <item>Nom de l\'espece</item>
         <item>Description de l\'espece</item>
         <item>Modifier une espèce</item>
+        <item>Réglages par défaut</item>
     </string-array>
     <string-array name="eng">
         <item>Next activities</item>
@@ -99,6 +100,7 @@
         <item>Species name</item>
         <item>Species description</item>
         <item>Modify a species</item>
+        <item>Reset parameters</item>
     </string-array>
 
     <string-array name="animalsName">
