@@ -83,11 +83,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.WindowWidthSizeClass
+import com.example.projet.database.AnimalDo
 import com.example.projet.database.Animals
 import com.example.projet.database.Occupation
 import com.example.projet.database.Species
 import com.example.projet.ui.theme.PersonalisedText
 import com.example.projet.ui.theme.ProjetTheme
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
 
 
 const val MAIN_TAG = "MainAct"
@@ -278,35 +281,29 @@ fun ListOccupation(model: AnimalViewModel = viewModel()) {
             Icon(Icons.Filled.Add, contentDescription = "Add Activity", tint = Color.White)
         }
         if (showForm && pickOccupation == null) {
-            FormOccSpe(
-                nomOccSpe = "",
-                descriptionOccSpe = "",
+            FormOcc(
                 title = PersonalisedText.getStringFromId(11),
-                labelText = PersonalisedText.getStringFromId(26),
+                labelText = PersonalisedText.getStringFromId(25),
                 descriptionText = PersonalisedText.getStringFromId(36),
-                modif = true,
+                occupation = null,
+                edit = true,
+                modif = false,
                 onDismissRequest = { showForm = false },
-                addOccSpe = { name, description ->
-                    model.addOccupation(name, description)
-                    showForm = false
-                }
+                out = { showForm = false }
             )
         } else if(showForm){
-            FormOccSpe(
+            FormOcc(
                 title = titre,
-                labelText = PersonalisedText.getStringFromId(23),
+                labelText = PersonalisedText.getStringFromId(25),
                 descriptionText = PersonalisedText.getStringFromId(36),
-                nomOccSpe = pickOccupation?.name ?: "",
-                descriptionOccSpe = pickOccupation?.description ?: "",
-                modif = editForm,
+                edit = editForm,
+                modif = true,
+                occupation = pickOccupation,
                 onDismissRequest = { showForm = false },
                 onEditClick = {
                     editForm = true
                     titre = "Modifier une activité"},
-                addOccSpe = { name, description ->
-                    model.modifOccupation(pickOccupation!!.idOccupation, name, description)
-                    showForm = false
-                }
+                out = { showForm = false }
             )
         }
         SnackbarHost(
@@ -332,47 +329,58 @@ fun CheckAjout(model: AnimalViewModel = viewModel(), snackbarHostState: Snackbar
 }
 
 @Composable
-fun FormOccSpe(
-    title: String,
-    labelText : String,
-    descriptionText: String,
-    nomOccSpe: String,
-    descriptionOccSpe: String,
-    modif : Boolean,
-    model: AnimalViewModel = viewModel(),
-    onDismissRequest: () -> Unit,
-    addOccSpe: (String, String) -> Unit,
-    onEditClick: () -> Unit = {}
+fun FormOcc( title: String,
+             labelText : String,
+             descriptionText: String,
+             edit : Boolean,
+             modif: Boolean,
+             occupation: Occupation?,
+             model: AnimalViewModel = viewModel(),
+             onDismissRequest: () -> Unit,
+             onEditClick: () -> Unit = {},
+             out: () -> Unit
 ) {
-    var nom by remember { mutableStateOf(nomOccSpe) }
-    var description by remember { mutableStateOf(descriptionOccSpe) }
+    var nom by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf("") }
     val isFormValid = nom.isNotBlank()
+    LaunchedEffect(Unit) {
+        if (modif) {
+            nom = occupation?.name ?: ""
+            description = occupation?.description ?: ""
+        }
+    }
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
-            if (modif) {
-            Button(
-                onClick = {
-                    addOccSpe(nom, description)
-                },
-                enabled = isFormValid
-            ) {
-                Text(text = PersonalisedText.getStringFromId(31), 
-                    style = PersonalisedText.getTextStyle())
-            }}
+            if (edit) {
+                Button(
+                    onClick = {
+                        if (modif) {
+                            val occModif = occupation!!.copy(name = nom, description = description)
+                            model.modifOccupation(occModif)
+                        } else {
+                            model.addOccupation(nom, description)
+                        }
+                        out()
+                    },
+                    enabled = isFormValid
+                ) {
+                    Text(text = PersonalisedText.getStringFromId(31),
+                        style = PersonalisedText.getTextStyle())
+                }}
         },
         dismissButton = {
-            if (modif) {
-            Button(onClick = onDismissRequest) {
-                Text(text = PersonalisedText.getStringFromId(14),
-                    style = PersonalisedText.getTextStyle())
-            }}
+            if (edit) {
+                Button(onClick = onDismissRequest) {
+                    Text(text = PersonalisedText.getStringFromId(14),
+                        style = PersonalisedText.getTextStyle())
+                }}
         },
         title = { Text(text = title,
             style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme)) },
         text = {
             Column {
-                if (!modif) {
+                if (!edit) {
                     Text(text = PersonalisedText.getStringFromId(24)+" : $nom",
                         style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme))
                     Spacer(modifier = Modifier.height(8.dp))
@@ -389,16 +397,8 @@ fun FormOccSpe(
                         value = nom,
                         onValueChange = { nom = it },
                         label = { Text(text = labelText, style = PersonalisedText.getTextStyle()) },
-                        isError = model.erreurIns.value == 3,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    if (model.erreurIns.value == 3) {
-                        Text(
-                            text = PersonalisedText.getStringFromId(28),
-                            style = PersonalisedText.getTextStyleUnderTextError(),
-                            modifier = Modifier.padding(start = 16.dp, top = 4.dp)
-                        )
-                    }
                     Spacer(modifier = Modifier.height(8.dp))
                     TextField(
                         value = description,
@@ -411,36 +411,169 @@ fun FormOccSpe(
         }
     )
 }
+@Composable
+fun FormSpe(
+    title: String,
+    labelText : String,
+    descriptionText: String,
+    edit : Boolean,
+    modif: Boolean,
+    species: Species?,
+    model: AnimalViewModel = viewModel(),
+    onDismissRequest: () -> Unit,
+    onEditClick: () -> Unit = {},
+    out: () -> Unit
+) {
+    var nom by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf("") }
+    val isFormValid = nom.isNotBlank()
+    LaunchedEffect(Unit) {
+        if (modif) {
+            nom = species?.nom ?: ""
+            description = species?.description ?: ""
+        }
+    }
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        confirmButton = {
+            if (edit) {
+                Button(
+                    onClick = {
+                        if (modif) {
+                            val speModif = species!!.copy(nom = nom, description = description)
+                            model.modifSpecies(speModif)
+                        } else {
+                            model.addSpecies(nom, description)
+                        }
+                        out()
+                    },
+                    enabled = isFormValid
+                ) {
+                    Text(text = PersonalisedText.getStringFromId(31),
+                        style = PersonalisedText.getTextStyle())
+                }}
+        },
+        dismissButton = {
+            if (edit) {
+                Button(onClick = onDismissRequest) {
+                    Text(text = PersonalisedText.getStringFromId(14),
+                        style = PersonalisedText.getTextStyle())
+                }}
+        },
+        title = { Text(text = title,
+            style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme)) },
+        text = {
+            Column {
+                if (!edit) {
+                    Text(text = PersonalisedText.getStringFromId(24)+" : $nom",
+                        style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme))
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = PersonalisedText.getStringFromId(29) + " : ${if (description.isBlank()) PersonalisedText.getStringFromId(30) else description}",
+                        style = PersonalisedText.getTextStyle()
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    IconButton(onClick = onEditClick) {
+                        Icon(Icons.Default.Edit, contentDescription = "Modifier")
+                    }
+                } else {
+                    TextField(
+                        value = nom,
+                        onValueChange = { nom = it },
+                        label = { Text(text = labelText, style = PersonalisedText.getTextStyle()) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    TextField(
+                        value = description,
+                        onValueChange = { description = it },
+                        label = { Text(text = descriptionText, style = PersonalisedText.getTextStyle()) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+//                    var speDefaultOcc by remember { mutableStateOf(false) }
+//                    val speciesDo = model.test( species!!.idSpecies)
+//                    val listOccupation = model.occupations.collectAsState(initial = emptyList()).value
+//                    Box {
+//                        Button(onClick = { speDefaultOcc = !speDefaultOcc }) {
+//                            Text(text = PersonalisedText.getStringFromId(21) + "(${speciesDo.size})",
+//                                style = PersonalisedText.getTextStyle())
+//                        }
+//                        DropdownMenu(
+//                            expanded = speDefaultOcc,
+//                            onDismissRequest = { speDefaultOcc = false }
+//                        ) {
+//                            listOccupation.forEach { occupation ->
+//                                val isSelected =
+//                                    occupation.idOccupation in speciesDo
+//                                DropdownMenuItem(
+//                                    text = {
+//                                        Row {
+//                                            Checkbox(
+//                                                checked = isSelected,
+//                                                onCheckedChange = null
+//                                            )
+//                                            Spacer(modifier = Modifier.width(8.dp))
+//                                            Text(occupation.name,
+//                                                style = PersonalisedText.getTextStyle())
+//                                        }
+//                                    },
+//                                    onClick = {
+//                                        if (isSelected) {
+//                                            speciesDo.remove(occupation.idOccupation)
+//                                        } else {
+//                                            speciesDo.add(occupation.idOccupation)
+//                                        }
+//                                    }
+//                                )
+//                            }
+//                        }
+//                    }
+                }
+            }
+        }
+    )
+}
 
 @Composable
 fun FormAnimal(
     title: String,
     labelText : String,
-    nomAnimal: String,
+    edit: Boolean,
     modif : Boolean,
-    esp : Int,
-    idAnimal: Int,
+    animal: Animals?,
     occ : List<Int>,
     model: AnimalViewModel = viewModel(),
     onDismissRequest: () -> Unit,
-    addAni: (String, Int, List<Int>) -> Unit,
     onEditClick: () -> Unit = {},
+    out: () -> Unit
 ){
-    var nom by remember { mutableStateOf(nomAnimal) }
-    val idEsp = remember { mutableStateOf(esp) }
+    var nom by remember { mutableStateOf("") }
+    val idEsp = remember { mutableStateOf(0) }
     val listOcc = remember { mutableStateListOf<Int>().apply { addAll(occ) } }
+    if(modif){
+        nom = animal!!.nom
+        idEsp.value = animal.idSpecies
+    }
     val listSpecies = model.species.collectAsState(initial = emptyList()).value
     val listOccupation = model.occupations.collectAsState(initial = emptyList()).value
-    val listOccupationAnimal = model.occupationAnimals.collectAsState(initial = emptyList()).value
+    val listOccupationAnimal = model.occupationOfAllAnimals.collectAsState(initial = emptyList()).value
     val isFormValid = nom.isNotBlank() && idEsp.value != 0
-    var formOcc by remember { mutableStateOf(false) }
+    var formHoraire by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
-            if (modif) {
+            if (edit) {
                 Button(
                     onClick = {
-                        addAni(nom, idEsp.value, listOcc.toList())
+                        if(modif){
+                            val aniModif = animal!!.copy(nom = nom, idSpecies = idEsp.value)
+                            model.modifAnimal(aniModif)
+                            out()
+                        } else {
+                            model.addAnimal(nom, idEsp.value, listOcc)
+                            out()
+                        }
                     },
                     enabled = isFormValid
                 ) {
@@ -449,7 +582,7 @@ fun FormAnimal(
                 }}
         },
         dismissButton = {
-            if (modif) {
+            if (edit) {
                 Button(onClick = onDismissRequest) {
                     Text(text = PersonalisedText.getStringFromId(14),
                         style = PersonalisedText.getTextStyle())
@@ -458,7 +591,7 @@ fun FormAnimal(
         title = { Text(text = title, style = PersonalisedText.getTextStyle()) },
         text = {
             Column {
-                if (!modif) {
+                if (!edit) {
                     Text(text = PersonalisedText.getStringFromId(24) + " : $nom",
                         style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme))
                     Spacer(modifier = Modifier.height(16.dp))
@@ -468,14 +601,9 @@ fun FormAnimal(
                     Text(text = PersonalisedText.getStringFromId(20) + " :",
                         style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme))
                     listOcc.forEach { idOcc ->
-                        val periodicity =
-                            listOccupationAnimal.find { it.idAnimal == idAnimal && idOcc == it.idOccupation }?.periodicity
-                        if (periodicity != null) {
-                            Text(
-                                text = "${listOccupation.find { it.idOccupation == idOcc }?.name} à ${periodicity / 60}h${periodicity % 60}",
-                                style = PersonalisedText.getTextStyle()
-                            )
-                        }
+                        Text(text = "${listOccupation.find { it.idOccupation == idOcc }?.name} à ${listOccupationAnimal.find { it.idOccupation == idOcc }?.heure}h${listOccupationAnimal.find { it.idOccupation == idOcc }?.minute}",
+                            style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme))
+
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     IconButton(onClick = onEditClick) {
@@ -484,32 +612,20 @@ fun FormAnimal(
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .clickable { formOcc = true }
                             .padding(4.dp)
                     ) {
-                        Icon(Icons.Default.Settings, contentDescription = "Modifier Activités")
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = PersonalisedText.getStringFromId(18),
-                            style = PersonalisedText.getTextStyle()
-                        )
+                        Button(onClick = {formHoraire=true}) {
+                            Text(text = "Modifier horaire d'activité",
+                                style = PersonalisedText.getTextStyle())
+                        }
                     }
                 } else {
                     TextField(
                         value = nom,
                         onValueChange = { nom = it },
                         label = { Text(labelText) },
-                        isError = model.erreurIns.value == 3,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    if (model.erreurIns.value == 3) {
-                        Text(
-                            text = PersonalisedText.getStringFromId(28),
-                            style = PersonalisedText.getTextStyleUnderTextError(),
-                            color = Color.Red,
-                            modifier = Modifier.padding(start = 16.dp, top = 4.dp)
-                        )
-                    }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(text = PersonalisedText.getStringFromId(19),
                         style = PersonalisedText.getTextStyle())
@@ -570,8 +686,10 @@ fun FormAnimal(
                                     onClick = {
                                         if (isSelected) {
                                             listOcc.remove(occupation.idOccupation)
+                                            if(animal != null)model.suppAnimalDo(animal.idAnimal, occupation.idOccupation)
                                         } else {
                                             listOcc.add(occupation.idOccupation)
+                                            if(animal != null) model.addAnimalDo(animal.idAnimal, occupation.idOccupation)
                                         }
                                     }
                                 )
@@ -582,40 +700,32 @@ fun FormAnimal(
             }
         }
     )
-    if(formOcc){
-        ModifOccAnimal(id = idAnimal,
+    if(formHoraire){
+        ModifHoraireAnimal(id = animal!!.idAnimal,
             model = model,
-            onDismissRequest = { formOcc = false },
-            onSave = { updatedActivities ->
-                listOcc.clear()
-                listOcc.addAll(updatedActivities)
-                formOcc = false
-            })
+            onDismissRequest = { formHoraire = false },
+            out = { formHoraire = false })
     }
 }
 
 @Composable
-fun ModifOccAnimal(
+fun ModifHoraireAnimal(
     id: Int,
     model: AnimalViewModel = viewModel(),
     onDismissRequest: () -> Unit,
-    onSave: (List<Int>) -> Unit
+    out: () -> Unit,
 ){
-    Log.d("test, test", "test $id")
-    val listAllOccupationAnimals = model.occupationAnimals.collectAsState(initial = emptyList()).value
-    val listOccupationAnimal = listAllOccupationAnimals.filter { it.idAnimal == id }.map { it.idOccupation }
-    val listOccupation = model.occupations.collectAsState(initial = emptyList()).value
+    model.getAnimalDo(id)
+    val occupationAnimal = model.occupationOfAnAnimal.collectAsState(initial = emptyList()).value
+    val listAllOccupation = model.occupations.collectAsState(initial = emptyList()).value
+    var choixHoraire by remember { mutableStateOf(false) }
+    var pickAnimalDo by remember { mutableStateOf<AnimalDo?>(null) }
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        confirmButton = {
-            Button(onClick = { onSave(listOccupationAnimal) }) {
-                Text(text = PersonalisedText.getStringFromId(32),
-                    style = PersonalisedText.getTextStyle())
-            }
-        },
+        confirmButton = {},
         dismissButton = {
             Button(onClick = onDismissRequest) {
-                Text(text = PersonalisedText.getStringFromId(14),
+                Text(text = "Retour",
                     style = PersonalisedText.getTextStyle())
             }
         },
@@ -626,33 +736,27 @@ fun ModifOccAnimal(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(listOccupationAnimal.size) { occId ->
-                    Log.d("test", "$occId")
-                    val occupation = listOccupation.find { it.idOccupation == occId }
-                    val occupationDetails = listAllOccupationAnimals.find {
-                        it.idAnimal == id && it.idOccupation == occId
-                    }
-                    Column {
-                        Text(
-                            text = occupation?.name ?: PersonalisedText.getStringFromId(34),
-                            style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme)
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = occupation?.description ?: PersonalisedText.getStringFromId(30),
-                            style = PersonalisedText.getTextStyle()
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        val periodicity = occupationDetails?.periodicity
-                        if (periodicity != null) {
+                itemsIndexed(occupationAnimal) { index, animalDo ->
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6)),
+                        modifier = Modifier.clickable {
+                            choixHoraire = true
+                            pickAnimalDo = animalDo
+                        }.height(40.dp)
+                    ){
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
                             Text(
-                                text = PersonalisedText.getStringFromId(35) +" : ${periodicity / 60}h${periodicity % 60}m",
+                                text = listAllOccupation.find { it.idOccupation == animalDo.idOccupation }?.name
+                                    ?: "",
                                 style = PersonalisedText.getTextStyleUnderText(MaterialTheme.colorScheme)
                             )
                         }
                     }
                 }
             }
+
         }
     )
 }
@@ -697,10 +801,11 @@ fun ListSpecies(model: AnimalViewModel = viewModel()) {
                             editForm = false
                         }
                     ) {
-                    Row {
+                    Row (verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = spe.nom,
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f)
+                            .padding(start = 16.dp),
                             style = PersonalisedText.getTextStyleUnderText(MaterialTheme.colorScheme)
                         )
                         IconButton(
@@ -730,36 +835,30 @@ fun ListSpecies(model: AnimalViewModel = viewModel()) {
             Icon(Icons.Filled.Add, contentDescription = "Add Species", tint = Color.White)
         }
         if (showForm && pickSpecies == null) {
-            FormOccSpe(
-                nomOccSpe = "",
-                descriptionOccSpe = "",
+            FormSpe(
                 title = PersonalisedText.getStringFromId(12),
                 labelText = PersonalisedText.getStringFromId(37),
                 descriptionText = PersonalisedText.getStringFromId(38),
-                modif = true,
+                modif = false,
+                edit = true,
+                species = pickSpecies,
                 onDismissRequest = { showForm = false },
-                addOccSpe = { name, description ->
-                    model.addSpecies(name, description)
-                    showForm = false
-                }
+                out = { showForm = false }
             )
         } else if(showForm){
-            FormOccSpe(
+            FormSpe (
                 title = PersonalisedText.getStringFromId(39),
                 labelText = PersonalisedText.getStringFromId(37),
                 descriptionText = PersonalisedText.getStringFromId(38),
-                nomOccSpe = pickSpecies?.nom ?: "",
-                descriptionOccSpe = pickSpecies?.description ?: "",
                 onDismissRequest = { showForm = false },
-                modif = editForm,
+                modif = true,
+                edit = editForm,
+                species = pickSpecies,
                 onEditClick = {
                     editForm = true
                     titre = "Modifier une espèce"
                 },
-                addOccSpe = { name, description ->
-                    model.modifSpecies(pickSpecies!!.idSpecies, name, description)
-                    showForm = false
-                }
+                out = {showForm = false}
             )
         }
         SnackbarHost(
@@ -780,7 +879,7 @@ fun AnimalScreen(model: AnimalViewModel = viewModel()) {
     val listOccPick = remember { mutableStateListOf<Int>() }
     var titre by remember { mutableStateOf(PersonalisedText.getStringFromId(27)) }
     val ani by model.animals.collectAsState(initial = emptyList())
-    val occupationAnimalsList = model.occupationAnimals.collectAsState(initial = emptyList()).value
+    val occupationAnimalsList = model.occupationOfAllAnimals.collectAsState(initial = emptyList()).value
     Box (modifier = Modifier.fillMaxSize()) {
         LazyColumn {
             itemsIndexed(ani) { index, anis ->
@@ -831,35 +930,27 @@ fun AnimalScreen(model: AnimalViewModel = viewModel()) {
             FormAnimal(
                 title = PersonalisedText.getStringFromId(22),
                 labelText = PersonalisedText.getStringFromId(20),
-                nomAnimal = "",
-                modif = true,
-                idAnimal = 0,
+                edit = true,
+                modif = false,
+                animal = pickAnimal,
                 onDismissRequest = { showForm = false },
-                esp = 0,
                 occ = listOccPick,
-                addAni = { name, idSpecies, idOccupation  ->
-                    model.addAnimal(name, idSpecies, idOccupation)
-                    showForm = false
-                }
+                out = { showForm = false }
             )
         } else if(showForm){
             FormAnimal(
                 title = titre,
                 labelText = PersonalisedText.getStringFromId(23),
-                nomAnimal = pickAnimal?.nom ?: "",
-                idAnimal = pickAnimal?.idAnimal ?: 0,
-                modif = editForm,
+                edit = editForm,
+                modif = true,
+                animal = pickAnimal,
                 onDismissRequest = { showForm = false },
                 onEditClick = {
                     editForm = true
                     titre = PersonalisedText.getStringFromId(26)
                 },
-                esp = pickAnimal?.idSpecies ?: 0,
                 occ = listOccPick,
-                addAni = { name, idSpecies, idOccupation  ->
-                    model.modifAnimal(pickAnimal!!.idAnimal, name, idSpecies, idOccupation)
-                    showForm = false
-                },
+                out = { showForm = false }
             )
         }
     }
@@ -883,7 +974,10 @@ fun AppBottomBar(navController: NavHostController) =  NavigationBar (
             indicatorColor = MaterialTheme.colorScheme.onSurface
         ))
     NavigationBarItem(selected = currentRoute == "occupation",
-        onClick = { navController.navigate("occupation") { launchSingleTop = true } },
+        onClick = { navController.navigate("occupation") {
+            launchSingleTop = true
+            popUpTo("occupation")
+        }},
         icon = { Icon(Icons.Filled.SportsBaseball, "occupation") },
         colors = NavigationBarItemDefaults.colors(
             selectedIconColor = MaterialTheme.colorScheme.primary,

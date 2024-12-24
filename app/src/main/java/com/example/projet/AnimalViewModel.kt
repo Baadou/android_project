@@ -10,7 +10,10 @@ import com.example.projet.database.Animals
 import com.example.projet.database.Occupation
 import com.example.projet.database.AnimalsDB
 import com.example.projet.database.Species
+import com.example.projet.database.SpeciesDo
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 
 //CLASS PAR LA QUELLE ON FAIT LES APPEL A LA BDD IL FAUT PASSER PAR ICI
@@ -37,8 +40,6 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
 
     fun addOccupation(name:String, desc:String) {
         viewModelScope.launch(Dispatchers.IO) {
-            val exists = dao.occupationExists(name)
-            if (exists == 0) {
                 if (-1L == dao.insertOccupation(Occupation(name = name, description = desc)))
                     erreurIns.value = 1
                 else
@@ -47,69 +48,45 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
                     ANIMAL_VIEW_MODEL_TAG,
                     "On a lancer la bd ? et on appel insert et on a eu ${erreurIns.value}"
                 )
-            } else{
-                erreurIns.value = 3
-            }
         }
     }
 
     fun addAnimal(name:String, idSpecies: Int, idOccupation: List<Int>){
         viewModelScope.launch(Dispatchers.IO) {
-            val exists = dao.animalExists(name)
-            if (exists == 0) {
                 val idAni = dao.insertAnimals(Animals(idSpecies = idSpecies, nom = name))
                 if (idAni == -1L) {
                     erreurIns.value = 1
                 } else {
                     erreurIns.value = 2
                 }
-                remplirAnimalDo(idAni.toInt(), idOccupation)
-            } else {
-                erreurIns.value = 3
-            }
+            remplirAnimalDo(idAni.toInt(), idOccupation)
         }
     }
 
-    fun modifAnimal(id: Int, name:String, idSpecies: Int, idOccupation: List<Int>){
+    fun modifAnimal(animals: Animals){
         viewModelScope.launch(Dispatchers.IO) {
-            val ani = dao.loadAnAnimal(id)
-            val exists = dao.animalExists(name)
-            if (exists == 0 || name == ani.nom) {
-                dao.updateAnimals(Animals(idSpecies = idSpecies, nom = name).apply {
-                    idAnimal = id
-                })
-                newAnimalDoList(id, idOccupation)
+                dao.updateAnimals(animals)
                 erreurIns.value = 4
-            } else {
-                erreurIns.value = 3
-            }
-        }
-    }
-
-    fun newAnimalDoList(id: Int, idOccupation: List<Int>){
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.deleteAnimalDoAllOfAnAnimal(id)
-            remplirAnimalDo(id, idOccupation)
         }
     }
 
     fun modifAnimalDo(id: Int, idOccupation: List<Int>, periodicity: List<String> , description: List<String>){
         viewModelScope.launch(Dispatchers.IO) {
             for (i in idOccupation.indices){
-                dao.updateAnimalDo(AnimalDo(idAnimal = dao.loadAnAnimal(id).idAnimal, idOccupation = idOccupation[i], periodicity = 0 , description = ""))
+                dao.updateAnimalDo(AnimalDo(idAnimal = 1, idOccupation = idOccupation[i], heure = 1 , minute = 1, description = ""))
             }
         }
     }
 
     fun remplirAnimalDo(id: Int, idOccupation: List<Int>){
         for (i in idOccupation.indices){
-            addAnimalDo(idAnimal = dao.loadAnAnimal(id).idAnimal, idOccupation = idOccupation[i], periodicity = 0)
+            addAnimalDo(idAnimal = id, idOccupation = idOccupation[i])
         }
     }
 
-    fun addAnimalDo(idAnimal:Int, idOccupation:Int, periodicity:Int){
+    fun addAnimalDo(idAnimal:Int, idOccupation:Int){
         viewModelScope.launch(Dispatchers.IO) {
-            if (-1L == dao.insertAnimalDo(AnimalDo(idAnimal = idAnimal, idOccupation = idOccupation, periodicity = periodicity, description = "test ${idAnimal}")))
+            if (-1L == dao.insertAnimalDo(AnimalDo(idAnimal = idAnimal, idOccupation = idOccupation,heure = 1, minute = 1, description = "test ${idAnimal}")))
                 erreurIns.value = 1
             else
                 erreurIns.value = 2
@@ -120,10 +97,21 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun suppAnimalDo(idAnimal: Int,idOccupation: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            dao.deleteAnimalDoById(idAnimal = idAnimal, idOccupation = idOccupation)
+            erreurIns.value = 5
+        }
+    }
+
+    fun getAnimalDo(idAnimal: Int){
+        viewModelScope.launch(Dispatchers.IO) {
+           occupationOfAnAnimal = dao.loadOccupationsOfAnAnimal(idAnimal)
+        }
+    }
+
     fun addSpecies(name:String, desc: String){
         viewModelScope.launch(Dispatchers.IO) {
-            val exists = dao.speciesExists(name)
-            if (exists == 0) {
                 if (-1L == dao.insertSpecies(Species(nom = name, description = desc)))
                     erreurIns.value = 1
                 else
@@ -132,43 +120,29 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
                     ANIMAL_VIEW_MODEL_TAG,
                     "On a lancer la bd ? et on appel insert et on a eu ${erreurIns.value}"
                 )
-            } else{
-                erreurIns.value = 3
-            }
         }
     }
 
-    fun modifSpecies(id: Int, name:String, desc: String){
+
+    fun modifSpecies(species: Species){
         viewModelScope.launch(Dispatchers.IO) {
-            val spe = dao.loadASpecies(id)
-            val exists = dao.speciesExists(name)
-            if (exists == 0 || name == spe.nom){
-                dao.updateSpecies(Species(nom = name, description = desc).apply { idSpecies = id })
+                dao.updateSpecies(species)
                 erreurIns.value = 4
                 Log.d(
                     ANIMAL_VIEW_MODEL_TAG,
                     "modif de la bd et on a eu ${erreurIns.value}"
                 )
-            } else {
-                erreurIns.value = 3
-            }
         }
     }
 
-    fun modifOccupation(id: Int, name:String, desc: String){
+    fun modifOccupation(occupation: Occupation){
         viewModelScope.launch(Dispatchers.IO) {
-            val occ = dao.loadAnOccupation(id)
-            val exists = dao.occupationExists(name)
-            if(exists == 0 || name == occ.nom){
-                dao.updateOccupation(Occupation(name = name, description = desc).apply { idOccupation = id })
+                dao.updateOccupation(occupation)
                 erreurIns.value = 4
                 Log.d(
                     ANIMAL_VIEW_MODEL_TAG,
                     "modif de la bd et on a eu ${erreurIns.value}"
                 )
-            } else {
-                erreurIns.value = 3
-            }
         }
     }
 
@@ -193,13 +167,35 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun addSpeciesDo(idSpecies:Int, idOccupation:Int, periodicity:String){
 
+    fun addSpeciesDo(speciesDo: SpeciesDo){
+        viewModelScope.launch(Dispatchers.IO) {
+            if (-1L == dao.insertSpeciesDo(speciesDo))
+                erreurIns.value = 1
+            else
+                erreurIns.value = 2
+
+        }
     }
 
+    fun deleteSpeciesDo(speciesDo: SpeciesDo) {
+        viewModelScope.launch(Dispatchers.IO) {
+            dao.deleteSpeciesDo(speciesDo)
+            erreurIns.value = 5
+        }
+    }
+
+    fun modifSpeciesDo(speciesDo: SpeciesDo){
+        viewModelScope.launch(Dispatchers.IO) {
+            dao.updateSpeciesDo(speciesDo)
+            erreurIns.value = 4
+        }
+    }
+
+    var occupationOfAnAnimal: Flow<List<AnimalDo>> = emptyFlow()
     val occupations = dao.loadAllOccupation()
-    val occupationsSpecies = dao.loadAllOccupationsOfASpecies()
-    val occupationAnimals = dao.loadAllOccupationsOfAnAnimal()
+    val occupationsSpecies = dao.loadAllOccupationsOfAllSpecies()
+    val occupationOfAllAnimals = dao.loadAllOccupationsOfAllAnimal()
     val species = dao.loadAllSpecies()
     val animals = dao.loadAllAnimals()
 }

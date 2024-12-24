@@ -21,5 +21,7 @@ data class  AnimalDo(
     val idAnimal: Int = 0,
     val idOccupation: Int,
     val description : String,
-    val periodicity : Int
+    val heure: Int,
+    val minute: Int
+
 )
