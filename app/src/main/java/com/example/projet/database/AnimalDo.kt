@@ -2,7 +2,6 @@ package com.example.projet.database
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
-import androidx.room.PrimaryKey
 
 @Entity(
     primaryKeys = ["idAnimal", "idOccupation"],
@@ -20,7 +19,6 @@ import androidx.room.PrimaryKey
 data class  AnimalDo(
     val idAnimal: Int = 0,
     val idOccupation: Int,
-    val description : String,
     val heure: Int,
     val minute: Int
 

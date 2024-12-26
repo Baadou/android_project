@@ -96,5 +96,7 @@ interface Dao {
     @Query("Select * from SpeciesDo")
     fun loadAllOccupationsOfAllSpecies() : Flow<List<SpeciesDo>>
 
+    @Query("delete from SpeciesDo where idSpecies = :idSpecies and idOccupation = :idOccupation")
+    suspend fun deleteSpeciesDoById(idSpecies: Int, idOccupation: Int)
 
 }
