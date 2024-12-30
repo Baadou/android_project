@@ -62,6 +62,12 @@ import androidx.window.core.layout.WindowWidthSizeClass
 import com.example.projet.ui.theme.PersonalisedText
 import com.example.projet.ui.theme.ProjetTheme
 
+//TODO ajouter periodicituer des activiter (modifer les bb et ajoute des type de periodiciter et des jours)
+//TODO ajouter les notifs (faire les notifs )
+//TODO modifier listDisplay piur changer et afficher que celle des 24h prochaines
+//TODO corriger le front et les erreur des texts
+//TODO ajouter les photo
+
 const val MAIN_TAG = "MainAct"
 
 class MainActivity : ComponentActivity() {
