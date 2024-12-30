@@ -3,13 +3,11 @@ package com.example.projet.ui.theme
 import android.annotation.SuppressLint
 import android.content.res.Resources
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import com.example.projet.PreferencesLoader
 import com.example.projet.R
-
-val PERSO_TEXT_TAG = "PersonalisedText"
 
 object PersonalisedText {
 
@@ -51,6 +49,22 @@ object PersonalisedText {
             color = colorScheme.tertiary
         )
 
+    }
+
+    fun getTextStyleUnderTextError(): TextStyle {
+        return TextStyle(
+                fontSize = (PreferencesLoader.getActualPoliceSize()-5).sp,
+        fontFamily = PreferencesLoader.getActualFont(),
+        color = Color.Red
+        )
+    }
+
+    fun getTextStyleTitle(colorScheme : ColorScheme): TextStyle {
+        return TextStyle(
+            fontSize = (PreferencesLoader.getActualPoliceSize()+2).sp,
+            fontFamily = PreferencesLoader.getActualFont(),
+            color = colorScheme.tertiary
+        )
     }
 
 }

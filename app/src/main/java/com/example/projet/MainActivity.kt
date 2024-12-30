@@ -10,19 +10,21 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SportsBaseball
+import androidx.compose.material.icons.filled.SportsBasketball
+import androidx.compose.material.icons.twotone.AddCircle
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -43,6 +45,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -58,7 +61,6 @@ import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.WindowWidthSizeClass
 import com.example.projet.ui.theme.PersonalisedText
 import com.example.projet.ui.theme.ProjetTheme
-
 
 const val MAIN_TAG = "MainAct"
 
@@ -87,8 +89,10 @@ class MainActivity : ComponentActivity() {
 fun AppScreen(
     windowSizeClass: WindowSizeClass = currentWindowAdaptiveInfo().windowSizeClass,
     activity: Activity,
-    orientation: Int
-){
+    orientation: Int)
+{
+    val snackbarHostState = remember { SnackbarHostState() }
+    CheckAjout(snackbarHostState = snackbarHostState)
     if (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.COMPACT || orientation == Configuration.ORIENTATION_PORTRAIT) {
         Log.d(MAIN_TAG, "Loading in portrait mod")
         EcranPortrait(activity)
@@ -115,32 +119,26 @@ fun EcranPortrait(activity: Activity) {
                 startDestination = "occupation",
                 modifier = Modifier.padding(innerPadding)
             ){
-                composable("occupation") { OccupationScreen { topBarTitle.value = PersonalisedText.getStringFromId(0) } }
-                composable("animal") { AnimalScreen{ topBarTitle.value = PersonalisedText.getStringFromId(1) }  }
-                composable("add") { AddScreen{ topBarTitle.value = PersonalisedText.getStringFromId(2) }  }
+                composable("occupation") {
+                    topBarTitle.value = PersonalisedText.getStringFromId(0)
+                    IncomingOccupationScreen () }
+                composable("animal") {
+                    topBarTitle.value = PersonalisedText.getStringFromId(1)
+                    AnimalScreen() }
+                composable("add") {
+                    topBarTitle.value = "Que souhaitez vous ajouter ?"
+                    //topBarTitle.value = PersonalisedText.getStringFromId(2)
+                    AddScreenPortrait (navController = navController) }
+                composable("listSpecies") {
+                    topBarTitle.value = "Les espèces"
+                    ListSpecies()
+                }
+                composable("listOccupation") {
+                    topBarTitle.value = "Les activités"
+                    ListOccupation()
+                }
             }
         }
-}
-
-@Composable
-fun AddScreen(function: () -> Unit) {
-    Log.d(MAIN_TAG, "Showing Add menu")
-    function()
-    //TODO add parameters for addings things
-}
-
-@Composable
-fun AnimalScreen(function: () -> Unit) {
-    Log.d(MAIN_TAG, "Showings animals")
-    function()
-    //TODO display the animals
-
-}
-
-@Composable
-fun OccupationScreen(function: () -> Unit) {
-    Log.d(MAIN_TAG, "Showing future activities with animals")
-    function()
 }
 
 @Composable
@@ -159,7 +157,10 @@ fun AppBottomBar(navController: NavHostController) =  NavigationBar (
             indicatorColor = MaterialTheme.colorScheme.onSurface
         ))
     NavigationBarItem(selected = currentRoute == "occupation",
-        onClick = { navController.navigate("occupation") { launchSingleTop = true } },
+        onClick = { navController.navigate("occupation") {
+            launchSingleTop = true
+            popUpTo("occupation")
+        }},
         icon = { Icon(Icons.Filled.SportsBaseball, "occupation") },
         colors = NavigationBarItemDefaults.colors(
             selectedIconColor = MaterialTheme.colorScheme.primary,
@@ -220,45 +221,114 @@ fun AppTopBar(activity: Activity, topBarTitle: MutableState<String>) {
 fun MonEcranPaysage(activity: Activity) {
     val snackbarHostState = remember { SnackbarHostState() }
     val navController = rememberNavController()
-    val topBarTitle = remember { mutableStateOf("Accueil") }
+    val topBarTitle = remember { mutableStateOf(PersonalisedText.getStringFromId(13)) }
+    var buttonClicked by remember { mutableStateOf(false) }
+    val currentBackStackEntry = navController.currentBackStackEntryAsState()
+    val isOnOccupationScreen = currentBackStackEntry.value?.destination?.route == "occupation"
     Scaffold(
-        topBar = { AppTopBar(activity,topBarTitle) },
+        topBar = { AppTopBar(activity, topBarTitle) },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
-        Row(modifier = Modifier // Ajouter un padding en haut pour pousser les éléments sous la TopAppBar
-            .padding(padding)) {
-            Box(modifier = Modifier
-                .weight(1f)
-                .background(Color.Blue)
-                .fillMaxHeight().fillMaxHeight()
-            ) {
-                AnimalScreen {  }
+        NavHost(
+            navController = navController,
+            startDestination = "occupation",
+            modifier = Modifier.padding(padding)
+        ) {
+            composable("occupation") {
+                topBarTitle.value = PersonalisedText.getStringFromId(0)
+                IncomingOccupationScreen()
             }
-            Box(modifier = Modifier
-                .weight(1f)
-                .background(Color.Red)
-                .fillMaxHeight()
-            ) {
-                OccupationScreen {  }
+            composable("animal") {
+                topBarTitle.value = PersonalisedText.getStringFromId(1)
+                AnimalScreen()
+            }
+            composable("listSpecies") {
+                topBarTitle.value = "Les espèces"
+                ListSpecies()
+            }
+            composable("listOccupation") {
+                topBarTitle.value = "Les activités"
+                ListOccupation()
             }
         }
-
-        // Floating Action Button (FAB) pour accéder à AddActivity
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp) // Ajouter un padding autour du FAB
-        ) {
-            FloatingActionButton(
-                onClick = {
-                    navController.navigate("activity") // Naviguer vers l'onglet AddActivities
-                },
+        if(isOnOccupationScreen){
+            Box(
                 modifier = Modifier
-                    .align(Alignment.BottomEnd) // Placer le FAB en bas à droite
-                    .size(56.dp), // Taille du bouton
-                containerColor = Color.Blue // Couleur du fond du bouton
+                    .fillMaxSize()
+                    .padding(16.dp)
             ) {
-                Icon(Icons.Filled.Add, contentDescription = "Add Activity", tint = Color.White)
+                if (buttonClicked) {
+                    FloatingActionButton(
+                        onClick = {
+                            navController.navigate("animal")
+                            buttonClicked = false
+                        },
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .offset(x = (-80).dp, y = (-80).dp),
+                        shape = CircleShape,
+                        containerColor = Color(0xff5906A5)
+                    ) {
+                        Icon(
+                            Icons.Filled.Pets,
+                            contentDescription = "Ajout d'animal",
+                            tint = Color.White
+                        )
+                    }
+                    FloatingActionButton(
+                        onClick = {
+                            navController.navigate("listOccupation")
+                            buttonClicked = false
+                        },
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .offset(x = (0).dp, y = (-100).dp),
+                        shape = CircleShape,
+                        containerColor = Color(0xffb3e5fc)
+                    ) {
+                        Icon(
+                            Icons.Filled.SportsBasketball,
+                            contentDescription = "Ajout d'activities",
+                            tint = Color.White
+                        )
+                    }
+                    FloatingActionButton(
+                        onClick = {
+                            navController.navigate("listSpecies")
+                            buttonClicked = false
+                        },
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .offset(x = (-100).dp, y = (0).dp),
+                        shape = CircleShape,
+                        containerColor = Color(0xffc8e6c9)
+                    ) {
+                        Icon(
+                            Icons.TwoTone.AddCircle,
+                            contentDescription = "Ajout d'espece",
+                            tint = Color.White
+                        )
+                    }
+                    Text(
+                        text = "Ajouter",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+                FloatingActionButton(
+                    onClick = { buttonClicked = !buttonClicked },
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .size(56.dp),
+                    shape = CircleShape,
+                    containerColor = Color(0xff5906A5)
+                ) {
+                    Icon(
+                        imageVector = if (buttonClicked) Icons.Filled.Close else Icons.Filled.Add,
+                        contentDescription = "Add Activity",
+                        tint = Color.White
+                    )
+                }
             }
         }
     }

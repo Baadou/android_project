@@ -10,7 +10,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material.icons.Icons
@@ -18,19 +25,23 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BakeryDining
 import androidx.compose.material.icons.filled.Brightness2
 import androidx.compose.material.icons.filled.Brightness6
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EmojiFoodBeverage
 import androidx.compose.material.icons.filled.FontDownload
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MediumTopAppBar
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -59,6 +70,8 @@ import com.example.projet.ui.theme.ProjetTheme
 var OPTION_ACT_TAG = "OptionAct"
 
 class OptionsActivity : ComponentActivity() {
+
+
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -72,6 +85,11 @@ class OptionsActivity : ComponentActivity() {
                 Scaffold(
                     modifier = Modifier.statusBarsPadding().fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
                     topBar = { MediumTopAppBar(this, intent = intent, scrollBehavior) },
+                    bottomBar = {
+                        BottomResetButton(changesRecreationTemp  = {
+                            activity.recreate()
+                            activity.setResult(RESULT_OK, intent) })
+                    }
                 ) { innerPadding ->
                     LazyColumn (modifier = Modifier
                         .padding(innerPadding).padding(start = 5.dp, bottom = 15.dp,top = 15.dp, end = 5.dp)
@@ -128,7 +146,7 @@ fun AddOptionTheme(changesRecreationTemp: () -> Unit) {
 }
 
 @Composable
-fun AddOptionSizePolice(changesRecreationTemp: () -> Unit, context: Context) {
+fun AddOptionSizePolice(changesRecreationTemp: () -> Unit) {
     HorizontalDivider(modifier =  Modifier.padding(5.dp))
     var sliderPosition by remember { mutableFloatStateOf(PreferencesLoader.getActualPoliceSize().toFloat()) }
     Slider(
@@ -177,7 +195,7 @@ fun AddOptionLang(changesRecreationTemp: () -> Unit) {
                     Text(text = PersonalisedText.getStringFromId(6),
                         style = PersonalisedText.getTextStyle())},
                 readOnly = true,
-                modifier = Modifier.fillMaxSize().menuAnchor(),
+                modifier = Modifier.fillMaxSize().menuAnchor(MenuAnchorType.PrimaryEditable, true),
                 leadingIcon = {Icon(Icons.Filled.Language,contentDescription = null)},
                 textStyle = PersonalisedText.getTextStyleUnderText(colorScheme),
 
@@ -234,7 +252,7 @@ fun AddOptionFont(changesRecreationTemp: () -> Unit) {
                     Text(text = PersonalisedText.getStringFromId(9),
                         style = PersonalisedText.getTextStyle()) },
                 readOnly = true,
-                modifier = Modifier.fillMaxSize().menuAnchor(),
+                modifier = Modifier.fillMaxSize().menuAnchor(MenuAnchorType.PrimaryEditable, true),
                 leadingIcon = {Icon(Icons.Filled.FontDownload,contentDescription = null)},
                 textStyle = PersonalisedText.getTextStyleUnderText(colorScheme)
             )
@@ -277,7 +295,7 @@ fun MediumTopAppBar(
 ) {
     MediumTopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = colorScheme.surface,
             titleContentColor = colorScheme.primary,),
         title = {
             Text(
@@ -306,6 +324,33 @@ fun MediumTopAppBar(
 }
 
 @Composable
+private fun BottomResetButton(changesRecreationTemp: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth() // Remplit tout l'écran
+            .padding(16.dp).height(45.dp), // Ajoute une marge autour du bouton
+        contentAlignment = Alignment.BottomEnd // Positionne le contenu en bas à droite
+    ) {
+        ExtendedFloatingActionButton(
+            onClick = {
+                PreferencesLoader.resetPrefToDefault()
+                changesRecreationTemp() //Activity.recreate
+            },
+            icon = { Icon(Icons.Filled.RestartAlt, "Reset preferences") },
+            text = {
+                Text(
+                    text = PersonalisedText.getStringFromId(40),
+                    style = PersonalisedText.getTextStyle()
+                )
+            },
+            modifier = Modifier.height(42.dp).padding(5.dp),
+            containerColor = colorScheme.tertiary,
+            contentColor = colorScheme.onSurface
+        )
+    }
+}
+
+@Composable
 fun AddOptions(
     i: Int,
     changesRecreationTemp: () -> Unit,
@@ -315,7 +360,7 @@ fun AddOptions(
         AddOptionTheme(changesRecreationTemp)
     }
     if(i == 1){
-        AddOptionSizePolice(changesRecreationTemp, context)
+        AddOptionSizePolice(changesRecreationTemp)
     }
     if(i == 2){
         AddOptionLang (changesRecreationTemp)

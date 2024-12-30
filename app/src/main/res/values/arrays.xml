@@ -14,6 +14,8 @@
         <item>Jouer avec l\'animal pour qu\'il s\'amuse</item>
         <item>Nettoyer l\'animal pour qu\'il soit propre</item>
     </string-array>
+
+
     <string-array name="fr">
         <item>Occupations à venir</item>
         <item>Vos animaux</item>
@@ -26,9 +28,36 @@
         <item>Anglais</item>
         <item>Police</item>
         <item>Exemple pour la police</item>
-        <item></item>
-
-        <item></item>
+        <item>Ajouter une activité</item>
+        <item>Ajouter une espece</item>
+        <item>Accueil</item>
+        <item>Annuler</item>
+        <item>Valider</item>
+        <item>Choisir une espece</item>
+        <item>Espece</item>
+        <item>Modifier les activités</item>
+        <item>Espèce</item>
+        <item>Activités</item>
+        <item>Ajouter des activités</item>
+        <item>Ajouter un animal</item>
+        <item>Nom de l\'animal</item>
+        <item>Nom</item>
+        <item>Nom de l\'activité</item>
+        <item>Modifier un animal</item>
+        <item>Détails de l\'animal</item>
+        <item>Ce nom existe deja</item>
+        <item>Description</item>
+        <item>Pas de description</item>
+        <item>Valider</item>
+        <item>Sauvegarder</item>
+        <item>Modifier les Activités</item>
+        <item>Activité inconnue</item>
+        <item>Rappel</item>
+        <item>Description de l\'activié</item>
+        <item>Nom de l\'espece</item>
+        <item>Description de l\'espece</item>
+        <item>Modifier une espèce</item>
+        <item>Réglages par défaut</item>
     </string-array>
     <string-array name="eng">
         <item>Next activities</item>
@@ -42,16 +71,39 @@
         <item>English</item>
         <item>Font</item>
         <item>Sample for the font</item>
-        <item></item>
-
-        <item></item>
+        <item>Add a new activity</item>
+        <item>Add a species</item>
+        <item>Home</item>
+        <item>Cancel</item>
+        <item>Validate</item>
+        <item>Choose a species</item>
+        <item>Species</item>
+        <item>Modify an activity</item>
+        <item>Specie</item>
+        <item>Activities</item>
+        <item>Add activities</item>
+        <item>Add an new pet</item>
+        <item>Name of the pet</item>
+        <item>Name</item>
+        <item>Name of the activity</item>
+        <item>Modify a pet</item>
+        <item>Pet details</item>
+        <item>This name is already taken</item>
+        <item>Description</item>
+        <item>No available description</item>
+        <item>Validate</item>
+        <item>Save</item>
+        <item>Modify activities</item>
+        <item>Unknown activity</item>
+        <item>Reminder</item>
+        <item>Activity description</item>
+        <item>Species name</item>
+        <item>Species description</item>
+        <item>Modify a species</item>
+        <item>Reset parameters</item>
     </string-array>
 
     <string-array name="animalsName">
-        <item>Alice</item>
-        <item>Bob</item>
-        <item>Charlie</item>
-        <item>David</item>
     </string-array>
     <string-array name="speciesName">
         <item>Chien</item>

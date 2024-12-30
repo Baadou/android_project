@@ -13,7 +13,7 @@ interface Dao {
 
     //Species
     @Insert
-    suspend fun insertSpecies(species: Species)
+    suspend fun insertSpecies(species: Species): Long
 
     @Update
     suspend fun updateSpecies(species: Species)
@@ -22,14 +22,14 @@ interface Dao {
     suspend fun deleteSpecies(species: Species)
 
     @Query("Select * from Species")
-    fun loadAllSpecies() : Flow<List<Species>>
+    fun loadAllSpecies(): Flow<List<Species>>
 
     @Query("Select * from Species where idSpecies = :idSpe")
-    fun loadASpecies(idSpe: Int) : Flow<List<Species>>
+    fun loadASpecies(idSpe: Int): Flow<List<Species>>
 
     //Animals
     @Insert
-    suspend fun insertAnimals(animals: Animals)
+    suspend fun insertAnimals(animals: Animals): Long
 
     @Update
     suspend fun updateAnimals(animals: Animals)
@@ -38,14 +38,14 @@ interface Dao {
     suspend fun deleteAnimals(animals: Animals)
 
     @Query("Select * from Animals")
-    fun loadAllAnimals() : Flow<List<Animals>>
+    fun loadAllAnimals(): Flow<List<Animals>>
 
     @Query("Select * from Animals where idAnimal = :idAni")
-    fun loadAnAnimal(idAni: Int) : Flow<List<Animals>>
+    fun loadAnAnimal(idAni: Int): Flow<List<Animals>>
 
     //AnimalsDo
     @Insert
-    suspend fun insertAnimalDo(animalDo: AnimalDo)
+    suspend fun insertAnimalDo(animalDo: AnimalDo): Long
 
     @Update
     suspend fun updateAnimalDo(animalDo: AnimalDo)
@@ -53,12 +53,14 @@ interface Dao {
     @Delete
     suspend fun deleteAnimalDo(animalDo: AnimalDo)
 
+    @Query("delete from AnimalDo where idAnimal = :idAnimal and idOccupation = :idOccupation")
+    suspend fun deleteAnimalDoById(idAnimal: Int, idOccupation: Int)
+
     @Query("Select * from AnimalDo where idAnimal = :idAni")
     fun loadOccupationsOfAnAnimal(idAni: Int) : Flow<List<AnimalDo>>
 
-
     @Query("Select * from AnimalDo")
-    fun loadAllOccupationsOfAnAnimal() : Flow<List<AnimalDo>>
+    fun loadAllOccupationsOfAllAnimal() : Flow<List<AnimalDo>>
 
 
     //Occupation
@@ -80,7 +82,7 @@ interface Dao {
 
     //SpeciesDo
     @Insert
-    suspend fun insertSpeciesDo(speciesDo: SpeciesDo)
+    suspend fun insertSpeciesDo(speciesDo: SpeciesDo) : Long
 
     @Update
     suspend fun updateSpeciesDo(speciesDo: SpeciesDo)
@@ -91,8 +93,10 @@ interface Dao {
     @Query("Select * from SpeciesDo where idSpecies = :idSpe")
     fun loadOccupationsOfASpecies(idSpe: Int) : Flow<List<SpeciesDo>>
 
-
     @Query("Select * from SpeciesDo")
-    fun loadAllOccupationsOfASpecies() : Flow<List<SpeciesDo>>
+    fun loadAllOccupationsOfAllSpecies() : Flow<List<SpeciesDo>>
+
+    @Query("delete from SpeciesDo where idSpecies = :idSpecies and idOccupation = :idOccupation")
+    suspend fun deleteSpeciesDoById(idSpecies: Int, idOccupation: Int)
 
 }
