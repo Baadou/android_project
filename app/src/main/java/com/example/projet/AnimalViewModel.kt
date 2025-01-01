@@ -9,6 +9,8 @@ import com.example.projet.database.AnimalDo
 import com.example.projet.database.Animals
 import com.example.projet.database.Occupation
 import com.example.projet.database.AnimalsDB
+import com.example.projet.database.Days
+import com.example.projet.database.RecurrenceType
 import com.example.projet.database.Species
 import com.example.projet.database.SpeciesDo
 import kotlinx.coroutines.Dispatchers
@@ -73,7 +75,9 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
 
     fun modifAnimalDo(id: Int, idOccupation: Int, heure: Int, minute: Int){
         viewModelScope.launch(Dispatchers.IO) {
-                dao.updateAnimalDo(AnimalDo(idAnimal = id, idOccupation = idOccupation, heure = heure  , minute = minute))
+                dao.updateAnimalDo(AnimalDo(idAnimal = id, idOccupation = idOccupation,
+                    heure = heure  , recurrenceType = RecurrenceType.DAILY,
+                    days = Days.NULL, monthNum = -1, minute = minute))
         }
     }
 
@@ -98,9 +102,12 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
     }
 
 
-    fun addAnimalDo(idAnimal:Int, idOccupation:Int, heure: Int = 0, minute: Int = 0){
+    fun addAnimalDo(idAnimal:Int, idOccupation:Int, heure: Int = 0, minute: Int = 0,
+                    recurrenceType: RecurrenceType = RecurrenceType.DAILY,
+                    mounth : Int = 0, days: Days = Days.NULL){
         viewModelScope.launch(Dispatchers.IO) {
-            if (-1L == dao.insertAnimalDo(AnimalDo(idAnimal = idAnimal, idOccupation = idOccupation,heure = heure, minute = minute)))
+            if (-1L == dao.insertAnimalDo(AnimalDo(idAnimal = idAnimal, idOccupation = idOccupation,
+                    recurrenceType = RecurrenceType.DAILY, monthNum = -1, days = Days.NULL, heure = heure, minute = minute)))
                 erreurIns.intValue = 1
             else
                 erreurIns.intValue = 2

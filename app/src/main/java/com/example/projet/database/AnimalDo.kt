@@ -19,6 +19,9 @@ import androidx.room.ForeignKey
 data class  AnimalDo(
     val idAnimal: Int = 0,
     val idOccupation: Int,
+    val recurrenceType: RecurrenceType,
+    val days: Days,
+    val monthNum: Int, //Int from 0 to 11 starting by January 0
     val heure: Int,
     val minute: Int
 
