@@ -46,8 +46,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.projet.database.AnimalDo
 import com.example.projet.database.Animals
+import com.example.projet.database.Days
 import com.example.projet.database.Occupation
 import com.example.projet.database.Species
+import com.example.projet.database.getCurrentDay
+import com.example.projet.database.getCurrentMonth
 import com.example.projet.ui.theme.PersonalisedText
 import java.time.LocalTime
 
@@ -205,7 +208,7 @@ fun ListSpecies(model: AnimalViewModel = viewModel()) {
 
 @Composable
 fun IncomingOccupationScreen(model: AnimalViewModel = viewModel()) {
-    val allOccupationAnimal = model.occupationOfAllAnimals.collectAsState(initial = emptyList()).value
+    val allOccupationAnimal = model.occupationOfToday(getCurrentDay(), getCurrentMonth() ).collectAsState(initial = emptyList()).value
     val allAnimals = model.animals.collectAsState(initial = emptyList()).value
     val allOccupation = model.occupations.collectAsState(initial = emptyList()).value
     val currentTime = LocalTime.now()
@@ -219,7 +222,8 @@ fun IncomingOccupationScreen(model: AnimalViewModel = viewModel()) {
     LazyColumn{
         itemsIndexed(sortedAllOccupationAnimals) { index, occs ->
             Column {
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6))) {
+                Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6)),
+                    onClick = {}) {
                     Row(
                         modifier = Modifier.fillMaxSize(),
                         verticalAlignment = Alignment.CenterVertically
@@ -321,7 +325,7 @@ fun AnimalScreen(model: AnimalViewModel = viewModel()) {
         if(showForm && pickAnimal == null){
             FormAnimal(
                 title = PersonalisedText.getStringFromId(22),
-                labelText = PersonalisedText.getStringFromId(20),
+                labelText = PersonalisedText.getStringFromId(23),
                 edit = true,
                 modif = false,
                 animal = pickAnimal,

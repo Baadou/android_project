@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.time.Month
 
 //CLASS PAR LA QUELLE ON FAIT LES APPEL A LA BDD IL FAUT PASSER PAR ICI
 //Des quil y a besoin d'une nouvelle requete on passe parici une nouvelle fun ou var combiner a une fonction du DOA + de la table en question
@@ -26,30 +27,18 @@ const val ANIMAL_VIEW_MODEL_TAG = "ViewModel"
 
 class AnimalViewModel(application: Application) : AndroidViewModel(application) {
     private val dao by lazy { AnimalsDB.getDataBase(application).ourDao() }
-//    private val listOccupationName = application.resources.getStringArray(R.array.occupationsName)
-//    private val listOccupationDesc = application.resources.getStringArray(R.array.occupationsDesc)
-//    private val listAnimalsName = application.resources.getStringArray(R.array.animalsName)
-//    private val listSpeciesName = application.resources.getStringArray(R.array.speciesName)
-//    private val listDescription = application.resources.getStringArray(R.array.speciesName)
     var erreurIns= mutableIntStateOf(0)
 
-//    fun remplirOccupation() {
-//        Log.d(ANIMAL_VIEW_MODEL_TAG, "Filling occupations table")
-//        for (i in listOccupationDesc.indices){
-//            addOccupation(name = listOccupationName[i], desc = listOccupationDesc[i])
-//        }
-//        Log.d(ANIMAL_VIEW_MODEL_TAG, "filling complete")
-//    }
 
     fun addOccupation(name:String, desc:String) {
         viewModelScope.launch(Dispatchers.IO) {
-                if (-1L == dao.insertOccupation(Occupation(name = name, description = desc)))
-                    erreurIns.intValue = 1
-                else
-                    erreurIns.intValue = 2
-                Log.d(
-                    ANIMAL_VIEW_MODEL_TAG,
-                    "On a lancer la bd ? et on appel insert et on a eu ${erreurIns.intValue}"
+            if (-1L == dao.insertOccupation(Occupation(name = name, description = desc)))
+                erreurIns.intValue = 1
+            else
+                erreurIns.intValue = 2
+            Log.d(
+                ANIMAL_VIEW_MODEL_TAG,
+                "RoomDB launched we call insert we have ${erreurIns.intValue} errors"
                 )
         }
     }
@@ -73,11 +62,11 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun modifAnimalDo(id: Int, idOccupation: Int, heure: Int, minute: Int){
+    fun modifAnimalDo(id: Int, idOccupation: Int, heure: Int, minute: Int, recurrenceType: RecurrenceType = RecurrenceType.DAILY, month: Int = -1, days: Days = Days.NULL){
         viewModelScope.launch(Dispatchers.IO) {
-                dao.updateAnimalDo(AnimalDo(idAnimal = id, idOccupation = idOccupation,
-                    heure = heure  , recurrenceType = RecurrenceType.DAILY,
-                    days = Days.NULL, monthNum = -1, minute = minute))
+            dao.updateAnimalDo(AnimalDo(idAnimal = id, idOccupation = idOccupation,
+                heure = heure  , recurrenceType = recurrenceType,
+                days = days, monthNum = month, minute = minute))
         }
     }
 
@@ -228,6 +217,9 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun occupationOfToday (days: Days, month: Int) : Flow<List<AnimalDo>> {
+        return dao.loadAnimalDoForToday(days.name, month)
+    }
 
     var occupationOfAnAnimal: Flow<List<AnimalDo>> = emptyFlow()
     var occupationOfASpecies: Flow<List<SpeciesDo>> = emptyFlow()

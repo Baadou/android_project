@@ -64,10 +64,10 @@ import com.example.projet.ui.theme.ProjetTheme
 
 //TODO ajouter periodicituer des activiter (modifer les bb et ajoute des type de periodiciter et des jours)
 //TODO ajouter les notifs (faire les notifs )
-//TODO modifier listDisplay piur changer et afficher que celle des 24h prochaines
 //TODO corriger le front et les erreur des texts
 //TODO ajouter depuis la vue d'activiter le faire de pouvoir changer les espece par defaut
 //TODO ajouter les photo
+//TODO Quand on voit un activité il faut aussi preciser la freq
 
 const val MAIN_TAG = "MainAct"
 
@@ -317,7 +317,7 @@ fun MonEcranPaysage(activity: Activity) {
                         )
                     }
                     Text(
-                        text = "Ajouter",
+                        text = PersonalisedText.getStringFromId(2),
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 4.dp)
                     )

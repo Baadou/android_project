@@ -58,7 +58,24 @@
         <item>Description de l\'espece</item>
         <item>Modifier une espèce</item>
         <item>Réglages par défaut</item>
+        <item>Aucune activité programmé</item>
+        <item>Modifier horaire d\'activité</item>
+        <item>H</item>
+        <item>m</item>
+        <item>Séléctionner un jour de la semaine</item>
+        <item>Annuler</item>
+        <item>Sélectionner l\'heure</item>
+        <item>Confirmer</item>
+        <item>Retour</item>
     </string-array>
+
+
+
+
+
+
+
+
     <string-array name="eng">
         <item>Next activities</item>
         <item>Your pets</item>
@@ -101,6 +118,16 @@
         <item>Species description</item>
         <item>Modify a species</item>
         <item>Reset parameters</item>
+        <item>No future activities </item>
+        <item>Modify when to be notified</item>
+        <item>H</item>
+        <item>m</item>
+        <item>Select the day of the week</item>
+        <item>Back</item>
+        <item>Select hour</item>
+        <item>Ok</item>
+        <item>Back</item>
+
     </string-array>
 
     <string-array name="animalsName">

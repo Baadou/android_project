@@ -10,7 +10,7 @@ const val DB_TAG = "ROOM_DB"
 
 @Database (entities = [Occupation::class,
     Species::class, Animals::class,
-    SpeciesDo::class, AnimalDo::class], version = 10)
+    SpeciesDo::class, AnimalDo::class], version = 11)
 abstract class AnimalsDB : RoomDatabase() {
     abstract fun ourDao(): Dao
 

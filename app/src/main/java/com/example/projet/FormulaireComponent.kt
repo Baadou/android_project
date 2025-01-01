@@ -1,5 +1,6 @@
 package com.example.projet
 
+import android.app.DatePickerDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +15,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BakeryDining
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
@@ -24,9 +27,15 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialTheme.colorScheme
+import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -41,14 +50,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.projet.database.AnimalDo
 import com.example.projet.database.Animals
+import com.example.projet.database.Days
 import com.example.projet.database.Occupation
+import com.example.projet.database.RecurrenceType
 import com.example.projet.database.Species
 import com.example.projet.database.SpeciesDo
+import com.example.projet.database.getCurrentDay
+import com.example.projet.database.getCurrentMonth
 import com.example.projet.ui.theme.PersonalisedText
+import java.time.LocalTime
+import java.util.Calendar
 
 @Composable
 fun FormOcc(title: String,
@@ -101,14 +117,14 @@ fun FormOcc(title: String,
             }
         },
         title = { Text(text = title,
-            style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme)) },
+            style = PersonalisedText.getTextStyleTitle(colorScheme)) },
         text = {
             LazyColumn {
                 item {
                     if (!edit) {
                         Text(
                             text = PersonalisedText.getStringFromId(24) + " : $nom",
-                            style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme)
+                            style = PersonalisedText.getTextStyleTitle(colorScheme)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
@@ -212,14 +228,14 @@ fun FormSpe(
             }
         },
         title = { Text(text = title,
-            style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme)) },
+            style = PersonalisedText.getTextStyleTitle(colorScheme)) },
         text = {
             LazyColumn {
                 item {
                     if (!edit) {
                         Text(
                             text = PersonalisedText.getStringFromId(24) + " : $nom",
-                            style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme)
+                            style = PersonalisedText.getTextStyleTitle(colorScheme)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
@@ -230,12 +246,12 @@ fun FormSpe(
                                     )
                                 }
                             }",
-                            style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme)
+                            style = PersonalisedText.getTextStyleTitle(colorScheme)
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = PersonalisedText.getStringFromId(20) + " :",
-                            style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme)
+                            style = PersonalisedText.getTextStyleTitle(colorScheme)
                         )
                         if (speciesOcc.isNotEmpty()){
                             speciesOcc.forEach { idOcc ->
@@ -246,13 +262,13 @@ fun FormSpe(
                                                 listOccupationSpecies.find {it.idSpecies == species!!.idSpecies && it.idOccupation == idOcc }?.minute?.toString()
                                                     ?.padStart(2, '0')
                                             }",
-                                    style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme)
+                                    style = PersonalisedText.getTextStyleTitle(colorScheme)
                                 )
                             }
                         } else {
                             Text(
-                                text = "Aucune activité programmé",
-                                style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme)
+                                text = PersonalisedText.getStringFromId(41),
+                                style = PersonalisedText.getTextStyleTitle(colorScheme)
                             )
                         }
                         Spacer(modifier = Modifier.height(8.dp))
@@ -267,7 +283,7 @@ fun FormSpe(
                             if (!speciesOcc.isEmpty()) {
                                 Button(onClick = { formHoraire = true }) {
                                     Text(
-                                        text = "Modifier horaire d'activité",
+                                        text = PersonalisedText.getStringFromId(42),
                                         style = PersonalisedText.getTextStyle()
                                     )
                                 }
@@ -427,17 +443,17 @@ fun FormAnimal(
                     if (!edit) {
                         Text(
                             text = PersonalisedText.getStringFromId(24) + " : $nom",
-                            style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme)
+                            style = PersonalisedText.getTextStyleTitle(colorScheme)
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = PersonalisedText.getStringFromId(17) + " : ${listSpecies.find { it.idSpecies == idEsp.intValue }?.nom}",
-                            style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme)
+                            style = PersonalisedText.getTextStyleTitle(colorScheme)
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = PersonalisedText.getStringFromId(20) + " :",
-                            style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme)
+                            style = PersonalisedText.getTextStyleTitle(colorScheme)
                         )
                         if(listOcc.isNotEmpty()){
                             listOcc.forEach { idOcc ->
@@ -446,13 +462,13 @@ fun FormAnimal(
                                             "${listOccupationAnimal.find { it.idAnimal == animal!!.idAnimal && it.idOccupation == idOcc }?.heure}h" +
                                             listOccupationAnimal.find { it.idAnimal == animal!!.idAnimal && it.idOccupation == idOcc }?.minute.toString()
                                                 .padStart(2, '0'),
-                                    style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme)
+                                    style = PersonalisedText.getTextStyleTitle(colorScheme)
                                 )
                             }
                         } else {
                             Text(
-                                text = "Aucune activité programmé",
-                                style = PersonalisedText.getTextStyleTitle(MaterialTheme.colorScheme)
+                                text = PersonalisedText.getStringFromId(41),
+                                style = PersonalisedText.getTextStyleTitle(colorScheme)
                             )
                         }
                         Spacer(modifier = Modifier.height(8.dp))
@@ -584,6 +600,7 @@ fun FormAnimal(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModifHoraireAnimal(
     id: Int,
@@ -596,17 +613,24 @@ fun ModifHoraireAnimal(
     var choixHoraire by remember { mutableStateOf(false) }
     var heure by remember { mutableIntStateOf(0) }
     var minute by remember { mutableIntStateOf(0) }
+    var recType by remember { mutableStateOf(RecurrenceType.DAILY) }
+    var days by remember { mutableStateOf(Days.NULL) }
+    var month by remember { mutableStateOf(-1) }
+    val now = LocalTime.now()
+    val hNow = now.hour
+    val mNow = now.minute
+
     var pickAnimalDo by remember { mutableStateOf<AnimalDo?>(null) }
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {},
         dismissButton = {
             Button(onClick = onDismissRequest) {
-                Text(text = "Retour",
+                Text(text = PersonalisedText.getStringFromId(49),
                     style = PersonalisedText.getTextStyle())
             }
         },
-        title = { Text(text = PersonalisedText.getStringFromId(33),
+        title = { Text(text = PersonalisedText.getStringFromId(33) /*TODO ajouter le nom de l'animal en plus*/,
             style = PersonalisedText.getTextStyle()) },
         text = {
             LazyColumn(
@@ -618,8 +642,11 @@ fun ModifHoraireAnimal(
                         modifier = Modifier.clickable {
                             choixHoraire = true
                             pickAnimalDo = animalDo
+                            recType =  pickAnimalDo!!.recurrenceType
                             heure = pickAnimalDo!!.heure
                             minute = pickAnimalDo!!.minute
+                            days =  if(recType == RecurrenceType.UNIQUE ) getCurrentDay() else pickAnimalDo!!.days
+                            month =  if(recType == RecurrenceType.UNIQUE ) getCurrentMonth() else pickAnimalDo!!.monthNum
                         }.height(40.dp)
                     ){
                         Box(
@@ -630,7 +657,7 @@ fun ModifHoraireAnimal(
                                 text = "${listAllOccupation.find { it.idOccupation == animalDo.idOccupation }?.name} à " +
                                         "${animalDo.heure}h" +
                                         animalDo.minute.toString().padStart(2, '0'),
-                                style = PersonalisedText.getTextStyleUnderText(MaterialTheme.colorScheme)
+                                style = PersonalisedText.getTextStyleUnderText(colorScheme)
                             )
                         }
                     }
@@ -645,38 +672,148 @@ fun ModifHoraireAnimal(
             confirmButton = {
                 Button(onClick = {
                     choixHoraire = false
-                    model.modifAnimalDo(pickAnimalDo!!.idAnimal, pickAnimalDo!!.idOccupation, heure, minute)
+                    model.modifAnimalDo(pickAnimalDo!!.idAnimal, pickAnimalDo!!.idOccupation, heure, minute, recType, days = days, month = month)
                 }) {
-                    Text("Confirmer")
+                    Text(PersonalisedText.getStringFromId(48))
                 }
             },
             dismissButton = {
                 Button(onClick = { choixHoraire = false }) {
-                    Text("Annuler")
+                    Text(PersonalisedText.getStringFromId(46))
                 }
             },
-            title = { Text("Sélectionner l'heure") },
+            title = { Text(PersonalisedText.getStringFromId(47)) },
             text = {
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Heures:")
+                var hStart = 0
+                var mStart = 0
+                if(recType == RecurrenceType.UNIQUE){
+                    hStart = hNow
+                    mStart = mNow
+                    heure = hNow
+                    minute = mNow
+                }
+                LazyColumn  {
+                    item {
+                        Text(PersonalisedText.getStringFromId(43)+" :")
                         Spacer(modifier = Modifier.width(8.dp))
                         NumberPicker(
                             value = heure,
                             onValueChange = { heure = it },
-                            range = 0..23
+                            range = hStart..23
                         )
                     }
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Minutes:")
+                    item {
+                        Text(PersonalisedText.getStringFromId(44)+ " :")
                         Spacer(modifier = Modifier.width(8.dp))
                         NumberPicker(
                             value = minute,
                             onValueChange = { minute = it },
-                            range = 0..55,
-                            step = 5
+                            range = mStart..59
                         )
+                    }
+                    item{
+                        HorizontalDivider(modifier =  Modifier.padding(5.dp))
+                        var expanded by remember { mutableStateOf(false) }
+                        ExposedDropdownMenuBox(
+                            expanded = expanded,
+                            onExpandedChange = { expanded = !expanded }
+                        ) {
+                            TextField(
+                                value = PreferencesLoader.getActualLangString(),
+                                onValueChange = { },
+                                label = {
+                                    Text(text = recType.name,
+                                        style = PersonalisedText.getTextStyle())
+                                    pickAnimalDo?.recurrenceType?.let {
+
+                                    }
+                                },
+                                readOnly = true,
+                                modifier = Modifier.fillMaxSize().menuAnchor(MenuAnchorType.PrimaryEditable, true),
+                                leadingIcon = {Icon(Icons.Filled.Event,contentDescription = null)},
+                                textStyle = PersonalisedText.getTextStyleUnderText(colorScheme),
+
+                                )
+                            ExposedDropdownMenu(
+                                expanded = expanded,
+                                onDismissRequest = { expanded = false },
+
+                                ) {
+                                RecurrenceType.entries.forEach { rec ->
+                                    DropdownMenuItem(
+                                        leadingIcon = {Icon(Icons.Filled.BakeryDining, contentDescription = null)},
+                                        text = {
+                                            Text(text = rec.name,
+                                                style = PersonalisedText.getTextStyle(),
+                                                color = colorScheme.tertiary) },
+                                        onClick = {
+                                            recType = rec
+                                            expanded = !expanded
+
+                                        })
+                                }
+                            }
+                        }
+                    }
+                    item{
+                        if(recType == RecurrenceType.UNIQUE){
+                            //TODO CLEAN HERE
+                            var selectedDate by remember { mutableStateOf("") }
+                            val context = LocalContext.current
+
+                            // To open the dialog
+                            var showDialog by remember { mutableStateOf(false) }
+
+                            if (showDialog) {
+                                // Show a native DatePickerDialog
+                                val calendar = Calendar.getInstance()
+                                DatePickerDialog(
+                                    context,
+                                    { _, year, month, dayOfMonth ->
+                                        selectedDate = "$dayOfMonth/${month + 1}/$year"
+                                        showDialog = false // Close the dialog after selection
+                                    },
+                                    calendar.get(Calendar.YEAR),
+                                    calendar.get(Calendar.MONTH),
+                                    calendar.get(Calendar.DAY_OF_MONTH)
+                                ).show()
+                            }
+
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(16.dp),
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Text(text = "Selected Date: $selectedDate", style = MaterialTheme.typography.bodyLarge)
+
+                                Spacer(modifier = Modifier.height(16.dp))
+
+                                Button(onClick = { showDialog = true }) {
+                                    Text("Select Date")
+                                }
+                            }
+                        } else if(recType == RecurrenceType.WEEKLY) {
+                            Column {
+                                Text(PersonalisedText.getStringFromId(45))
+                                Days.values().filter { it != Days.NULL }.forEach { day ->
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.padding(8.dp)
+                                    ) {
+                                        RadioButton(
+                                            selected = (days == day),
+                                            onClick = { days = day }
+                                        )
+                                        Text(
+                                            text = day.value,
+                                            modifier = Modifier.padding(start = 8.dp),
+                                            style = PersonalisedText.getTextStyle()
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -730,7 +867,7 @@ fun ModifHoraireSpecies(
                                 text = "${listAllOccupation.find { it.idOccupation == speciesDo.idOccupation }?.name} à " +
                                         "${speciesDo.heure}h" +
                                         speciesDo.minute.toString().padStart(2, '0'),
-                                style = PersonalisedText.getTextStyleUnderText(MaterialTheme.colorScheme)
+                                style = PersonalisedText.getTextStyleUnderText(colorScheme)
                             )
                         }
                     }
@@ -747,19 +884,19 @@ fun ModifHoraireSpecies(
                     choixHoraire = false
                     model.modifSpeciesDo(pickSpeciesDo!!.idSpecies, pickSpeciesDo!!.idOccupation, heure, minute)
                 }) {
-                    Text("Confirmer")
+                    Text(PersonalisedText.getStringFromId(48))
                 }
             },
             dismissButton = {
                 Button(onClick = { choixHoraire = false }) {
-                    Text("Annuler")
+                    Text(PersonalisedText.getStringFromId(46))
                 }
             },
-            title = { Text("Sélectionner l'heure") },
+            title = { Text(PersonalisedText.getStringFromId(47)) },
             text = {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Heures:")
+                        Text(PersonalisedText.getStringFromId(43) + " :")
                         Spacer(modifier = Modifier.width(8.dp))
                         NumberPicker(
                             value = heure,
@@ -769,7 +906,7 @@ fun ModifHoraireSpecies(
                     }
                     Spacer(modifier = Modifier.height(16.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Minutes:")
+                        Text(PersonalisedText.getStringFromId(44) + " : ")
                         Spacer(modifier = Modifier.width(8.dp))
                         NumberPicker(
                             value = minute,

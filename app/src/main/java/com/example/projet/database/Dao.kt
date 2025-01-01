@@ -62,6 +62,11 @@ interface Dao {
     @Query("Select * from AnimalDo")
     fun loadAllOccupationsOfAllAnimal() : Flow<List<AnimalDo>>
 
+    @Query("Select * from AnimalDo " +
+            "where recurrenceType = \"DAILY\" " +
+            "or (recurrenceType = \"WEEKLY\" and days = :toDay) "+
+            "or (recurrenceType = \"UNIQUE\" and days = :toDay and monthNum = :month)")
+    fun loadAnimalDoForToday(toDay: String, month: Int ): Flow<List<AnimalDo>>
 
     //Occupation
     @Insert

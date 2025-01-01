@@ -19,6 +19,9 @@ import androidx.room.ForeignKey
 data class  SpeciesDo(
     val idSpecies: Int = 0,
     val idOccupation: Int,
-    val heure: Int,
-    val minute: Int
+    var recurrenceType: RecurrenceType = RecurrenceType.DAILY,
+    val days: Days? = null,
+    val monthNum: Int? = null, //Int from 1 to 12 starting by January 1 -1 if not used
+    val heure: Int = 12,
+    val minute: Int = 12
 )
