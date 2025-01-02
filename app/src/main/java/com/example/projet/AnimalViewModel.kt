@@ -18,7 +18,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.time.Month
 
 //CLASS PAR LA QUELLE ON FAIT LES APPEL A LA BDD IL FAUT PASSER PAR ICI
 //Des quil y a besoin d'une nouvelle requete on passe parici une nouvelle fun ou var combiner a une fonction du DOA + de la table en question
@@ -70,7 +69,15 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun modifSpeciesDo(id: Int, idOccupation: Int, heure: Int, minute: Int){
+    fun modifSpeciesDo(
+        id: Int,
+        idOccupation: Int,
+        heure: Int,
+        minute: Int,
+        recTypeValue: RecurrenceType,
+        days: Days,
+        month: Int
+    ){
         viewModelScope.launch(Dispatchers.IO) {
             dao.updateSpeciesDo(SpeciesDo(idSpecies = id, idOccupation = idOccupation, heure = heure  , minute = minute))
         }

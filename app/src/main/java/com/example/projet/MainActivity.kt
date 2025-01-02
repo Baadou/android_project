@@ -62,12 +62,12 @@ import androidx.window.core.layout.WindowWidthSizeClass
 import com.example.projet.ui.theme.PersonalisedText
 import com.example.projet.ui.theme.ProjetTheme
 
-//TODO ajouter periodicituer des activiter (modifer les bb et ajoute des type de periodiciter et des jours)
 //TODO ajouter les notifs (faire les notifs )
 //TODO corriger le front et les erreur des texts
 //TODO ajouter depuis la vue d'activiter le faire de pouvoir changer les espece par defaut
 //TODO ajouter les photo
 //TODO Quand on voit un activité il faut aussi preciser la freq
+//TODO Ajouter depuis la modif d'occupation de speicies modif tout les animo(faire oucle sur tout les animal do de cette espece)
 
 const val MAIN_TAG = "MainAct"
 
