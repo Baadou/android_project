@@ -1,6 +1,7 @@
 package com.example.projet
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
@@ -62,12 +63,26 @@ import androidx.window.core.layout.WindowWidthSizeClass
 import com.example.projet.ui.theme.PersonalisedText
 import com.example.projet.ui.theme.ProjetTheme
 
-//TODO ajouter les notifs (faire les notifs )
-//TODO corriger le front et les erreur des texts
-//TODO ajouter depuis la vue d'activiter le faire de pouvoir changer les espece par defaut
-//TODO ajouter les photo
-//TODO Quand on voit un activité il faut aussi preciser la freq
+//TODO CLEAN CODE Files Modified (commit good files)
+
+//PARTICULIER REFINE
+//TODO corriger le front partout woofwoof
+
+//MUST BE DONE
+//TODO changer nom app + logo
+//TODO QUAND SUPPR ANIMAL OU OCCUPAtIOn faut suppr les notifs avec
+//TODO ajouter a la suppr de animal do la suppr des notif
+//TODO dans modif / creation de occupation faire un selection dhoraire
 //TODO Ajouter depuis la modif d'occupation de speicies modif tout les animo(faire oucle sur tout les animal do de cette espece)
+//TODO ajouter depuis la vue d'activiter le faire de pouvoir changer les espece par defaut
+//TODO Quand on voit un activité il faut aussi preciser la freq
+//TODO QUAND ON AJOUTE AU SPECIES AJOUTER DANS ANIMALDO ?
+//TODO Tour des autre todo un peu partout
+//TODO si le temps affcicher par section
+
+//PLUS
+//TODO ajouter les photo
+
 
 const val MAIN_TAG = "MainAct"
 
@@ -76,11 +91,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         //Creation of the notification channel if needed
-        //createChannel(this, CHANNEL_NOTIF_A, NAME_CHANNEL_A)
 
         //Init the preferenceLoader for the theme and differents user specific values
         PreferencesLoader.init(this)
         PersonalisedText.initArrays(resources)
+
+        //Create channels for notification
+        ourWorkerManager.init(this)
+        requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),0)
+
         setContent {
             ProjetTheme(
                 dynamicColor = false,
@@ -102,16 +121,16 @@ fun AppScreen(
     CheckAjout(snackbarHostState = snackbarHostState)
     if (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.COMPACT || orientation == Configuration.ORIENTATION_PORTRAIT) {
         Log.d(MAIN_TAG, "Loading in portrait mod")
-        EcranPortrait(activity)
+        EcranPortrait(activity, LocalContext.current )
     } else {
         Log.d(MAIN_TAG, "Loading in paysage mod")
-        MonEcranPaysage(activity)
+        MonEcranPaysage(activity, LocalContext.current )
     }
 }
 
 
 @Composable
-fun EcranPortrait(activity: Activity) {
+fun EcranPortrait(activity: Activity, context: Context) {
     val snackbarHostState = remember { SnackbarHostState() }
     val navController = rememberNavController()
     val topBarTitle = remember { mutableStateOf("") }
@@ -131,7 +150,7 @@ fun EcranPortrait(activity: Activity) {
                     IncomingOccupationScreen () }
                 composable("animal") {
                     topBarTitle.value = PersonalisedText.getStringFromId(1)
-                    AnimalScreen() }
+                    AnimalScreen(context = context) }
                 composable("add") {
                     topBarTitle.value = "Que souhaitez vous ajouter ?"
                     //topBarTitle.value = PersonalisedText.getStringFromId(2)
@@ -225,7 +244,7 @@ fun AppTopBar(activity: Activity, topBarTitle: MutableState<String>) {
 
 
 @Composable
-fun MonEcranPaysage(activity: Activity) {
+fun MonEcranPaysage(activity: Activity, context: Context) {
     val snackbarHostState = remember { SnackbarHostState() }
     val navController = rememberNavController()
     val topBarTitle = remember { mutableStateOf(PersonalisedText.getStringFromId(13)) }
@@ -247,7 +266,7 @@ fun MonEcranPaysage(activity: Activity) {
             }
             composable("animal") {
                 topBarTitle.value = PersonalisedText.getStringFromId(1)
-                AnimalScreen()
+                AnimalScreen(context = context)
             }
             composable("listSpecies") {
                 topBarTitle.value = "Les espèces"

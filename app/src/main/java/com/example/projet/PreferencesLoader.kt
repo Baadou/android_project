@@ -99,7 +99,7 @@ object PreferencesLoader {
         var l = loadDataFromPrefString(LANG_KEY)
         if(l == "NONE") {
             l = Locale.getDefault().language
-            Log.d(PREF_TAG, "Lang fetched from device $l")
+            //Log.d(PREF_TAG, "Lang fetched from device $l")
             if(l == "fr"){
                 lang = Lang.FR
             }
@@ -230,7 +230,7 @@ object PreferencesLoader {
             throw IllegalStateException("PreferencesLoader not initialized. Call init(context) first.")
         }
         val res = sharedPreferences!!.getString(key, "NONE")
-        Log.d(PREF_TAG, "data fetched from preferences for $key (if NONE -> this pref does not exist) : $res")
+        //Log.d(PREF_TAG, "data fetched from preferences for $key (if NONE -> this pref does not exist) : $res")
         return res!!
     }
 
@@ -239,7 +239,7 @@ object PreferencesLoader {
             throw IllegalStateException("PreferencesLoader not initialized. Call init(context) first.")
         }
         val res = sharedPreferences!!.getInt(key, -42)
-        Log.d(PREF_TAG, "data fetched from preferences for $key (if -42 -> this pref does not exist) $res")
+        //Log.d(PREF_TAG, "data fetched from preferences for $key (if -42 -> this pref does not exist) $res")
         return res
     }
 
@@ -251,7 +251,7 @@ object PreferencesLoader {
 
         //Lang
         val l = Locale.getDefault().language
-        Log.d(PREF_TAG, "Lang fetched from device $l")
+        //Log.d(PREF_TAG, "Lang fetched from device $l")
         if(l == "fr"){
             lang = Lang.FR
         } else {

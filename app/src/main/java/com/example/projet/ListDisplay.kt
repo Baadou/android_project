@@ -1,5 +1,6 @@
 package com.example.projet
 
+import android.content.Context
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,13 +47,19 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.projet.database.AnimalDo
 import com.example.projet.database.Animals
-import com.example.projet.database.Days
 import com.example.projet.database.Occupation
+import com.example.projet.database.RecurrenceType
 import com.example.projet.database.Species
 import com.example.projet.database.getCurrentDay
 import com.example.projet.database.getCurrentMonth
+import com.example.projet.database.getCurrentYear
+import com.example.projet.database.getDayNum
+import com.example.projet.database.getTomorrow
+import com.example.projet.ourWorkerManager.getDelay
 import com.example.projet.ui.theme.PersonalisedText
+import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.temporal.ChronoUnit
 
 
 @Composable
@@ -208,7 +215,11 @@ fun ListSpecies(model: AnimalViewModel = viewModel()) {
 
 @Composable
 fun IncomingOccupationScreen(model: AnimalViewModel = viewModel()) {
-    val allOccupationAnimal = model.occupationOfToday(getCurrentDay(), getCurrentMonth() ).collectAsState(initial = emptyList()).value
+    val allOccupationAnimal = model.occupationOfTodayAndTomorrow(
+        days = getCurrentDay(), month = getCurrentMonth(),
+        tomorrow = getTomorrow(), year = getCurrentYear(),
+        dayNum = getDayNum()
+    ).collectAsState(initial = emptyList()).value
     val allAnimals = model.animals.collectAsState(initial = emptyList()).value
     val allOccupation = model.occupations.collectAsState(initial = emptyList()).value
     val currentTime = LocalTime.now()
@@ -219,43 +230,54 @@ fun IncomingOccupationScreen(model: AnimalViewModel = viewModel()) {
         val trieOrdre = LocalTime.of(occs.heure, occs.minute)
         trieOrdre
     })
+
     LazyColumn{
         itemsIndexed(sortedAllOccupationAnimals) { index, occs ->
-            Column {
-                Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6)),
-                    onClick = {}) {
-                    Row(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            horizontalAlignment = Alignment.CenterHorizontally
+            val occNextTime =occs.getNextTime()
+            val delay =  getDelay(occs)
+            if(delay <= 86400){
+                Column {
+                    val animal = allAnimals.find { it.idAnimal == occs.idAnimal }
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6)),
+                        onClick = {}) {
+                        Row(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = allAnimals.find { it.idAnimal == occs.idAnimal }?.nom
-                                    ?: "",
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(bottom = 4.dp),
-                                color = Color.Black
-                            )
-                            Text(
-                                text = allOccupation.find { it.idOccupation == occs.idOccupation }?.name
-                                    ?: "",
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(bottom = 2.dp),
-                                color = Color.Black
-                            )
-                            Text(
-                                text = "${occs.heure}h${occs.minute.toString().padStart(2, '0')}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color.Black
-                            )
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                //TODO See clean or change format
+                                Text(
+                                    text = animal?.nom ?: "",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    modifier = Modifier.padding(bottom = 4.dp),
+                                    color = Color.Black
+                                )
+                                Text(
+                                    text = allOccupation.find { it.idOccupation == occs.idOccupation }?.name
+                                        ?: "",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.padding(bottom = 2.dp),
+                                    color = Color.Black
+                                )
+                                Text(
+                                    text = occs.getStringToShow(),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color.Black
+                                )
+                                Text(
+                                    text = "Prochaine fois $occNextTime $delay",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = Color.Black
+                                )
+                            }
                         }
                     }
-                }
-                if (index < sortedAllOccupationAnimals.size - 1) {
-                    HorizontalDivider(thickness = 1.dp, color = Color.Gray)
+                    if (index < sortedAllOccupationAnimals.size - 1) {
+                        HorizontalDivider(thickness = 1.dp, color = Color.Gray)
+                    }
                 }
             }
         }
@@ -264,7 +286,7 @@ fun IncomingOccupationScreen(model: AnimalViewModel = viewModel()) {
 
 
 @Composable
-fun AnimalScreen(model: AnimalViewModel = viewModel()) {
+fun AnimalScreen(model: AnimalViewModel = viewModel(), context: Context) {
     var showForm by remember { mutableStateOf(false) }
     var editForm by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -324,6 +346,7 @@ fun AnimalScreen(model: AnimalViewModel = viewModel()) {
         }
         if(showForm && pickAnimal == null){
             FormAnimal(
+                context = context,
                 title = PersonalisedText.getStringFromId(22),
                 labelText = PersonalisedText.getStringFromId(23),
                 edit = true,
@@ -335,6 +358,7 @@ fun AnimalScreen(model: AnimalViewModel = viewModel()) {
             )
         } else if(showForm){
             FormAnimal(
+                context = context,
                 title = titre,
                 labelText = PersonalisedText.getStringFromId(23),
                 edit = editForm,
@@ -353,7 +377,7 @@ fun AnimalScreen(model: AnimalViewModel = viewModel()) {
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter)
         )
-        CheckAjout(snackbarHostState = snackbarHostState)
+       CheckAjout(snackbarHostState = snackbarHostState)
     }
 }
 
@@ -450,6 +474,7 @@ fun CheckAjout(model: AnimalViewModel = viewModel(), snackbarHostState: Snackbar
     var err by model.erreurIns
     LaunchedEffect(err) {
         when (err) {
+            //TODO CHANGER STRING ICI
             1 -> snackbarHostState.showSnackbar("erreur d'insertion")
             2 -> snackbarHostState.showSnackbar("insertion ok")
             3 -> snackbarHostState.showSnackbar("modification ok")

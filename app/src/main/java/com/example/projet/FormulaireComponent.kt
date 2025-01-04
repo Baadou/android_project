@@ -1,6 +1,7 @@
 package com.example.projet
 
 import android.app.DatePickerDialog
+import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BakeryDining
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -38,6 +38,8 @@ import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TimeInput
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -60,10 +62,10 @@ import com.example.projet.database.Occupation
 import com.example.projet.database.RecurrenceType
 import com.example.projet.database.Species
 import com.example.projet.database.SpeciesDo
-import com.example.projet.database.getCurrentDay
-import com.example.projet.database.getCurrentMonth
 import com.example.projet.ui.theme.PersonalisedText
-import java.time.LocalDateTime
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 import java.util.Calendar
 
 @Composable
@@ -374,8 +376,10 @@ fun FormSpe(
     }
 }
 
+@OptIn(DelicateCoroutinesApi::class)
 @Composable
 fun FormAnimal(
+    context: Context,
     title: String,
     labelText : String,
     edit: Boolean,
@@ -415,11 +419,12 @@ fun FormAnimal(
                         if(modif){
                             val aniModif = animal!!.copy(nom = nom, idSpecies = idEsp.intValue)
                             model.modifAnimal(aniModif)
-                            out()
                         } else {
-                            model.addAnimal(nom, idEsp.intValue, listOcc)
-                            out()
+                            GlobalScope.launch {
+                                model.addAnimal(nom, idEsp.intValue, listOcc)
+                            }
                         }
+                        out()
                     },
                     enabled = isFormValid
                 ) {
@@ -483,7 +488,7 @@ fun FormAnimal(
                             if (!listOcc.isEmpty()) {
                                 Button(onClick = { formHoraire = true }) {
                                     Text(
-                                        text = "Modifier horaire d'activité",
+                                        text = PersonalisedText.getStringFromId(42),
                                         style = PersonalisedText.getTextStyle()
                                     )
                                 }
@@ -578,10 +583,12 @@ fun FormAnimal(
                                                 )
                                             } else {
                                                 listOcc.add(occupation.idOccupation)
-                                                if (animal != null) model.addAnimalDo(
-                                                    animal.idAnimal,
-                                                    occupation.idOccupation
-                                                )
+                                                GlobalScope.launch {
+                                                    if (animal != null) model.addAnimalDo(
+                                                        animal.idAnimal,
+                                                        occupation.idOccupation,
+                                                    )
+                                                }
                                             }
                                         }
                                     )
@@ -594,31 +601,27 @@ fun FormAnimal(
         }
     )
     if(formHoraire){
-        ModifHoraireAnimal(id = animal!!.idAnimal,
+        ModifHoraireAnimal(
+            context = context,
+            id = animal!!.idAnimal,
             model = model,
-            onDismissRequest = { formHoraire = false })
+            onDismissRequest = {
+                formHoraire = false
+                out()
+                },)
     }
 }
 
 @Composable
-fun showAlertDialog1(
+fun ShowDialogOccupationList(
     onDismissRequest: () -> Unit,
     isAnimalDo: Boolean,
     occupationAnimal: List<AnimalDo> = emptyList(),
     occupationSpecies: List<SpeciesDo> = emptyList(),
     listAllOccupation: List<Occupation> = emptyList(),
-    choixHoraire : (Boolean ) -> Unit,
-    pickAnimalDo: (AnimalDo?) -> Unit= {},
-    pickAnimalDoValue: AnimalDo? = null,
-    pickSpeciesDoValue: SpeciesDo? = null,
-    pickSpeciesDo: (SpeciesDo?) -> Unit = {},
-    recType : (RecurrenceType ) -> Unit,
-    recTypeValue : RecurrenceType,
-    heure : (Int ) -> Unit,
-    minute  : (Int) -> Unit,
-    days  : (Days ) -> Unit,
-    month  : (Int ) -> Unit,
-    year : (Int ) -> Unit = {}){
+    choixHoraire: (Boolean) -> Unit,
+    setIds: (Int, Int) -> Unit
+){
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {},
@@ -628,62 +631,31 @@ fun showAlertDialog1(
                     style = PersonalisedText.getTextStyle())
             }
         },
-        title = { Text(text = PersonalisedText.getStringFromId(33) /*TODO ajouter le nom de l'animal en plus*/,
+        title = { Text(text = PersonalisedText.getStringFromId(33),
             style = PersonalisedText.getTextStyle()) },
         text = {
             LazyColumn(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                fun cliked(animalDo: AnimalDo? = null,
-                           speciesDo: SpeciesDo? = null){
-                    choixHoraire(true)
-                    if(isAnimalDo){
-                        pickAnimalDo (animalDo)
-                        if (pickAnimalDoValue != null) {
-                            recType (pickAnimalDoValue.recurrenceType)
-                            heure (pickAnimalDoValue.heure)
-                            minute (pickAnimalDoValue.minute)
-                            year (pickAnimalDoValue.yearNum!!)
-                            if(recTypeValue ==RecurrenceType.UNIQUE) {
-                                days(getCurrentDay())
-                                month(getCurrentMonth())
-                            } else {
-                                days (pickAnimalDoValue.days!!)
-                                month (pickAnimalDoValue.monthNum!!)
-                            }
-                        }
-                    } else {
-                        pickSpeciesDo (speciesDo)
-                        if (pickSpeciesDoValue != null) {
-                            recType (pickSpeciesDoValue.recurrenceType)
-                            heure (pickSpeciesDoValue.heure)
-                            minute (pickSpeciesDoValue.minute)
-                            if(recTypeValue ==RecurrenceType.UNIQUE) {
-                                days(getCurrentDay())
-                                month(getCurrentMonth())
-                            } else {
-                                days (pickSpeciesDoValue.days!!)
-                                month (pickSpeciesDoValue.monthNum!!)
-                            }
-                        }
-                    }
-                }
                 if(isAnimalDo){
                     itemsIndexed(occupationAnimal) { _, animalDo ->
                         Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6)),
-                            modifier = Modifier.clickable {
-                                cliked(animalDo)
-                            }.height(40.dp)
+                            modifier = Modifier
+                                .clickable {
+                                    choixHoraire(true)
+                                    setIds(animalDo.idAnimal, animalDo.idOccupation)
+                                }
+                                .height(40.dp)
                         ){
+                            val nomOccupation = listAllOccupation.find { it.idOccupation == animalDo.idOccupation }?.name
                             Box(
                                 modifier = Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = "${listAllOccupation.find { it.idOccupation == animalDo.idOccupation }?.name} à " +
-                                            "${animalDo.heure}h" +
-                                            animalDo.minute.toString().padStart(2, '0'),
+                                    text = "$nomOccupation " +
+                                            animalDo.getStringToShow() ,
                                     style = PersonalisedText.getTextStyleUnderText(colorScheme)
                                 )
                             }
@@ -692,18 +664,21 @@ fun showAlertDialog1(
                 }else {
                     itemsIndexed(occupationSpecies) { _, speciesDo ->
                         Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6)),
-                            modifier = Modifier.clickable {
-                                cliked(animalDo = null, speciesDo)
-                            }.height(40.dp)
+                            modifier = Modifier
+                                .clickable {
+                                    choixHoraire(true)
+                                    setIds(speciesDo.idSpecies, speciesDo.idOccupation)
+                                }
+                                .height(40.dp)
                         ){
+                            val nameOcc = listAllOccupation.find { it.idOccupation == speciesDo.idOccupation }?.name
                             Box(
                                 modifier = Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = "${listAllOccupation.find { it.idOccupation == speciesDo.idOccupation }?.name} à " +
-                                            "${speciesDo.heure}h" +
-                                            speciesDo.minute.toString().padStart(2, '0'),
+                                    text = "$nameOcc " +
+                                            speciesDo.getStringToShow(),
                                     style = PersonalisedText.getTextStyleUnderText(colorScheme)
                                 )
                             }
@@ -718,91 +693,128 @@ fun showAlertDialog1(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun alertDialog2(
+fun ShowDialogModifyOccupation(
+    onDismissRequest: () -> Unit,
+    context: Context = LocalContext.current,
     model: AnimalViewModel,
-    id : Int = -1,
-    idOccupation : Int = -1,
+    id: Int = -1,
+    idOccupation: Int = -1,
     isAnimalDo: Boolean,
-    choixHoraire : (Boolean ) -> Unit,
-    recType : (RecurrenceType ) -> Unit,
-    recTypeValue : RecurrenceType,
-    heure : (Int ) -> Unit,
-    heureValue : Int,
-    minute  : (Int) -> Unit,
-    minuteValue: Int,
-    days  : (Days ) -> Unit,
-    daysValue: Days,
-    month  : (Int ) -> Unit,
-    monthValue : Int,
-    year : (Int ) -> Unit = {},
-    yearValue : Int = -1){
-    val now = LocalDateTime.now()
-    val hNow = now.hour
-    val mNow = now.minute
+    occupationAnimal: List<AnimalDo> = emptyList(),
+    occupationSpecies: List<SpeciesDo> = emptyList(),
+    ){
+
+    var heure by remember { mutableIntStateOf(0) }
+    var minute by remember { mutableIntStateOf(0) }
+    var recurrenceType by remember { mutableStateOf(RecurrenceType.UNKNOWN) }
+    var days by remember { mutableStateOf(Days.NULL) }
+    var month by remember { mutableStateOf(-1) }
+    var yearNum by remember { mutableStateOf(1998) }
+    var dayNum by remember { mutableStateOf(2) }
+
+    var expanded by remember { mutableStateOf(false) }
+    var isfirstTime by remember { mutableStateOf(false) }
+    var isUnique by remember { mutableStateOf(false) }
+    var isDateSelected by remember { mutableStateOf(false) }
+
+    val animalDoPicked = occupationAnimal.find { it.idOccupation == idOccupation && it.idAnimal == id } ?:
+    AnimalDo(idAnimal = id, idOccupation = idOccupation,
+        heure = heure  , recurrenceType = recurrenceType,
+        days = days, monthNum = month, minute = minute,
+        dayNum = dayNum, yearNum = yearNum)
+
+    val speciesDoPicked = occupationSpecies.find { it.idOccupation == idOccupation && it.idSpecies == id } ?:
+    SpeciesDo(idSpecies = id, idOccupation = idOccupation,
+        heure = heure  , recurrenceType = recurrenceType,
+        days = days, monthNum = month, minute = minute)
+
+    if(!isfirstTime) {
+        if(isAnimalDo){
+            heure = animalDoPicked.heure
+            minute = animalDoPicked.minute
+            recurrenceType = animalDoPicked.recurrenceType
+        } else {
+            heure = speciesDoPicked.heure
+            minute = speciesDoPicked.minute
+            recurrenceType = speciesDoPicked.recurrenceType
+            if (speciesDoPicked.days != Days.NULL
+                && speciesDoPicked.recurrenceType == RecurrenceType.WEEKLY){
+                days = speciesDoPicked.days!!
+            }
+        }
+        when (animalDoPicked.recurrenceType) {
+            RecurrenceType.UNIQUE -> {
+                if (isAnimalDo) {
+                    yearNum = animalDoPicked.yearNum!!
+                    dayNum = animalDoPicked.dayNum!!
+                    month = animalDoPicked.monthNum!!
+                }
+            }
+            RecurrenceType.DAILY -> {}
+            RecurrenceType.WEEKLY -> {
+                if (animalDoPicked.days != Days.NULL){
+                    days = animalDoPicked.days!!
+                }
+            }
+            RecurrenceType.UNKNOWN -> {}
+        }
+        isfirstTime = true
+    }
+
     AlertDialog(
-        onDismissRequest = { choixHoraire(false) },
+        onDismissRequest = { onDismissRequest() },
         confirmButton = {
-            Button(onClick = {
-                choixHoraire (false)
+            Button(
+                enabled = !isUnique || isDateSelected ,
+                onClick = {
+                onDismissRequest()
                 if (isAnimalDo){
-                    model.modifAnimalDo(id, idOccupation, heureValue, minuteValue, recTypeValue, days = daysValue, month = monthValue)
+                    if (context != null) {
+                        GlobalScope.launch {
+                            model.modifAnimalDo(
+                                id,
+                                idOccupation,
+                                heure,
+                                minute,
+                                recurrenceType,
+                                month = month,
+                                days = days,
+                                yearNum = yearNum,
+                                dayNum = dayNum
+                            )
+                        }
+                    }
                 } else {
-                    model.modifSpeciesDo(id, idOccupation, heureValue, minuteValue, recTypeValue, days = daysValue, month = monthValue)
+                    model.modifSpeciesDo(id, idOccupation, heure, minute, recurrenceType, days = days, month = month)
                 }
             }) {
                 Text(PersonalisedText.getStringFromId(48))
             }
         },
         dismissButton = {
-            Button(onClick = { choixHoraire(false) }) {
+            Button(onClick = {onDismissRequest()}) {
                 Text(PersonalisedText.getStringFromId(46))
             }
         },
         title = { Text(PersonalisedText.getStringFromId(47)) },
         text = {
-            var hStart = 0
-            var mStart = 0
-            if(recTypeValue == RecurrenceType.UNIQUE){
-                hStart = hNow
-                mStart = mNow
-                heure (hNow)
-                minute (mNow)
-            }
             LazyColumn  {
-                item {
-                    Text(PersonalisedText.getStringFromId(43)+" :")
-                    Spacer(modifier = Modifier.width(8.dp))
-                    NumberPicker(
-                        value = heureValue,
-                        onValueChange = { heure(it) },
-                        range = hStart..23
-                    )
-                }
-                item {
-                    Text(PersonalisedText.getStringFromId(44)+ " :")
-                    Spacer(modifier = Modifier.width(8.dp))
-                    NumberPicker(
-                        value = minuteValue,
-                        onValueChange = { minute(it) },
-                        range = mStart..59
-                    )
-                }
                 item{
-                    HorizontalDivider(modifier =  Modifier.padding(5.dp))
-                    var expanded by remember { mutableStateOf(false) }
                     ExposedDropdownMenuBox(
                         expanded = expanded,
                         onExpandedChange = { expanded = !expanded }
                     ) {
                         TextField(
-                            value = PreferencesLoader.getActualLangString(),
+                            value = recurrenceType.name,
                             onValueChange = { },
                             label = {
-                                Text(text = recTypeValue.name,
+                                Text(text = PersonalisedText.getStringFromId(66),
                                     style = PersonalisedText.getTextStyle())
                             },
                             readOnly = true,
-                            modifier = Modifier.fillMaxSize().menuAnchor(MenuAnchorType.PrimaryEditable, true),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .menuAnchor(MenuAnchorType.PrimaryEditable, true),
                             leadingIcon = {Icon(Icons.Filled.Event,contentDescription = null)},
                             textStyle = PersonalisedText.getTextStyleUnderText(colorScheme),
 
@@ -813,80 +825,172 @@ fun alertDialog2(
 
                             ) {
                             RecurrenceType.entries.forEach { rec ->
-                                DropdownMenuItem(
-                                    leadingIcon = {Icon(Icons.Filled.BakeryDining, contentDescription = null)},
-                                    text = {
-                                        Text(text = rec.name,
-                                            style = PersonalisedText.getTextStyle(),
-                                            color = colorScheme.tertiary) },
-                                    onClick = {
-                                        recType (rec)
-                                        expanded = !expanded
+                                if(rec != RecurrenceType.UNKNOWN){
+                                    if (isAnimalDo || rec != RecurrenceType.UNIQUE) {
+                                        DropdownMenuItem(
+                                            leadingIcon = {},
+                                            text = {
+                                                Text(text = rec.name,
+                                                    style = PersonalisedText.getTextStyle(),
+                                                    color = colorScheme.tertiary) },
+                                            onClick = {
+                                                recurrenceType = rec
+                                                expanded = !expanded
 
-                                    })
-                            }
-                        }
-                    }
-                }
-                item{
-                    if(recTypeValue == RecurrenceType.UNIQUE){
-                        //TODO CLEAN HERE
-                        var selectedDate by remember { mutableStateOf("") }
-                        val context = LocalContext.current
-
-                        // To open the dialog
-                        var showDialog by remember { mutableStateOf(false) }
-
-                        if (showDialog) {
-                            // Show a native DatePickerDialog
-                            val calendar = Calendar.getInstance()
-                            DatePickerDialog(
-                                context,
-                                { _, year, month, dayOfMonth ->
-                                    selectedDate = "$dayOfMonth/${month + 1}/$year"
-                                    showDialog = false // Close the dialog after selection
-                                },
-                                calendar.get(Calendar.YEAR),
-                                calendar.get(Calendar.MONTH),
-                                calendar.get(Calendar.DAY_OF_MONTH)
-                            ).show()
-                        }
-
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(16.dp),
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Text(text = "Selected Date: $selectedDate", style = MaterialTheme.typography.bodyLarge)
-
-                            Spacer(modifier = Modifier.height(16.dp))
-
-                            Button(onClick = { showDialog = true }) {
-                                Text("Select Date")
-                            }
-                        }
-                    } else if(recTypeValue == RecurrenceType.WEEKLY) {
-                        Column {
-                            Text(PersonalisedText.getStringFromId(45))
-                            Days.values().filter { it != Days.NULL }.forEach { day ->
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.padding(8.dp)
-                                ) {
-                                    RadioButton(
-                                        selected = (daysValue== day),
-                                        onClick = { days (day) }
-                                    )
-                                    Text(
-                                        text = day.value,
-                                        modifier = Modifier.padding(start = 8.dp),
-                                        style = PersonalisedText.getTextStyle()
-                                    )
+                                            })
+                                    }
                                 }
                             }
                         }
                     }
+                }
+
+                when (recurrenceType){
+                    RecurrenceType.UNIQUE -> {
+                        isUnique = true
+                        item {
+                            // To open the dialog
+                            var showDatePicker by remember { mutableStateOf(false) }
+                            var showHourPicker by remember { mutableStateOf(false) }
+
+                            if (showDatePicker) {
+                                // Show a native DatePickerDialog
+                                val calendar = Calendar.getInstance()
+                                DatePickerDialog(
+                                    context,
+                                    { _, yearSelect, monthSelect, dayOfMonthSelect ->
+                                        yearNum = yearSelect
+                                        month = monthSelect + 1
+                                        dayNum = dayOfMonthSelect
+                                        showDatePicker = false // Close the dialog after selection
+                                        //isDateSelected = false
+                                        showHourPicker = true
+
+                                    },
+                                    calendar.get(Calendar.YEAR),
+                                    calendar.get(Calendar.MONTH),
+                                    calendar.get(Calendar.DAY_OF_MONTH)
+                                ).show()
+                            }
+                            if (showHourPicker) {
+                                val currentTime = Calendar.getInstance()
+                                val timePickerState = rememberTimePickerState(
+                                    initialHour = currentTime.get(Calendar.HOUR_OF_DAY),
+                                    initialMinute = currentTime.get(Calendar.MINUTE),
+                                    is24Hour = true,
+                                )
+
+                                AlertDialog(
+                                    onDismissRequest = {
+                                        showHourPicker = true
+                                        showDatePicker = false
+                                    },
+                                    confirmButton = {
+                                        Button(onClick = {
+                                            val selHour = timePickerState.hour
+                                            val selMinute = timePickerState.minute
+                                            showHourPicker = false
+                                            showDatePicker = false
+                                            isDateSelected = true
+                                            heure = selHour
+                                            minute = selMinute
+                                        }) {
+                                            Text("Confirm selection")
+                                        }
+                                    },
+                                    dismissButton = {
+                                        Button(onClick = {
+                                            showHourPicker = true
+                                            showDatePicker = false
+                                        }) {
+                                            Text("Dismiss picker")
+                                        }
+                                    },
+                                    title = { Text("Select the hour") },
+                                    text = {
+                                        Column {
+                                            TimeInput(
+                                                state = timePickerState,
+                                            )
+                                        }
+                                    }
+                                )
+
+                            }
+
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(16.dp),
+                                verticalArrangement = Arrangement.Center
+                            ) {
+
+                                Spacer(modifier = Modifier.height(16.dp))
+                                if(isDateSelected)Text( AnimalDo(idAnimal = id, idOccupation = idOccupation,
+                                    heure = heure  , recurrenceType = recurrenceType,
+                                    days = days, monthNum = month, minute = minute,
+                                    dayNum = dayNum, yearNum = yearNum).getStringToShow())
+                                Spacer(modifier = Modifier.height(16.dp))
+
+
+                                Button(onClick = { showDatePicker = true }) {
+                                    Text("Select Date")
+                                }
+                            }
+                        }
+                    }
+                    RecurrenceType.WEEKLY, RecurrenceType.DAILY -> {
+                        isUnique = false
+                        item {
+                            HorizontalDivider(modifier =  Modifier.padding(5.dp))
+                            Text(PersonalisedText.getStringFromId(43)+" :")
+                            Spacer(modifier = Modifier.width(8.dp))
+                            NumberPicker(
+                                value = heure,
+                                onValueChange = { heure = it },
+                                range = 0..23
+                            )
+                        }
+                        item {
+                            Text(PersonalisedText.getStringFromId(44)+ " :")
+                            Spacer(modifier = Modifier.width(8.dp))
+                            NumberPicker(
+                                value = minute,
+                                onValueChange = { minute =it },
+                                range = 0..59
+                            )
+                        }
+
+                        when (recurrenceType){
+                            RecurrenceType.UNIQUE -> {}
+                            RecurrenceType.DAILY -> {}
+                            RecurrenceType.WEEKLY -> {
+                                item {
+                                    Column {
+                                        Text(PersonalisedText.getStringFromId(45))
+                                        Days.values().filter { it != Days.NULL }.forEach { day ->
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                modifier = Modifier.padding(8.dp)
+                                            ) {
+                                                RadioButton(
+                                                    selected = (days == day),
+                                                    onClick = { days = day }
+                                                )
+                                                Text(
+                                                    text = day.value,
+                                                    modifier = Modifier.padding(start = 8.dp),
+                                                    style = PersonalisedText.getTextStyle()
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            RecurrenceType.UNKNOWN -> {}
+                        }
+                    }
+                    RecurrenceType.UNKNOWN -> {}
                 }
             }
         }
@@ -898,6 +1002,7 @@ fun alertDialog2(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModifHoraireAnimal(
+    context: Context,
     id: Int,
     model: AnimalViewModel = viewModel(),
     onDismissRequest: () -> Unit,
@@ -906,52 +1011,34 @@ fun ModifHoraireAnimal(
     val occupationAnimal = model.occupationOfAnAnimal.collectAsState(initial = emptyList()).value
     val listAllOccupation = model.occupations.collectAsState(initial = emptyList()).value
     var choixHoraire by remember { mutableStateOf(false) }
-    var heure by remember { mutableIntStateOf(0) }
-    var minute by remember { mutableIntStateOf(0) }
-    var recType by remember { mutableStateOf(RecurrenceType.DAILY) }
-    var days by remember { mutableStateOf(Days.NULL) }
-    var month by remember { mutableStateOf(-1) }
-    val now = LocalDateTime.now()
-    val hNow = now.hour
-    val mNow = now.minute
-    var year by remember { mutableStateOf(now.year) }
 
-    var pickAnimalDo by remember { mutableStateOf<AnimalDo?>(null) }
+    var idOccupation by remember { mutableStateOf(0) }
+    var idAnimal by remember { mutableStateOf(0) }
 
-    showAlertDialog1 (
-        onDismissRequest = onDismissRequest,
+    ShowDialogOccupationList (
+        onDismissRequest = {
+            onDismissRequest()
+        },
         isAnimalDo = true,
         occupationAnimal =occupationAnimal,
         listAllOccupation = listAllOccupation,
         choixHoraire = { newVal -> choixHoraire = newVal},
-        pickAnimalDo = {p -> pickAnimalDo = p},
-        pickAnimalDoValue = pickAnimalDo,
-        recType = {r -> recType = r},
-        recTypeValue = recType,
-        heure ={h -> heure = h},
-        minute ={m -> minute = m},
-        days ={d -> days = d},
-        month = { newMonth -> month = newMonth },
-        year ={y -> year = y})
-
+        setIds = { an, occ ->
+            idAnimal = an
+            idOccupation = occ })
     if(choixHoraire){
-        alertDialog2(
+        ShowDialogModifyOccupation(
+            onDismissRequest = {
+                onDismissRequest()
+                choixHoraire = false
+            },
+            context = context,
             model = model,
+            id = idAnimal ,
+            idOccupation =idOccupation,
+            occupationAnimal =occupationAnimal,
             isAnimalDo = true,
-            id = pickAnimalDo?.idAnimal ?: -1,
-            choixHoraire = { newVal -> choixHoraire = newVal},
-            recType = {r -> recType = r},
-            recTypeValue = recType,
-            heure ={h -> heure = h},
-            heureValue = heure,
-            minute ={m -> minute = m},
-            minuteValue = minute,
-            days ={d -> days = d},
-            daysValue = days,
-            month = { newMonth -> month = newMonth },
-            monthValue = month,
-            year ={y -> year = y},
-            yearValue = year)
+            )
     }
 }
 
@@ -965,50 +1052,38 @@ fun ModifHoraireSpecies(
     val occupationSpecies = model.occupationOfASpecies.collectAsState(initial = emptyList()).value
     val listAllOccupation = model.occupations.collectAsState(initial = emptyList()).value
     var choixHoraire by remember { mutableStateOf(false) }
-    var heure by remember { mutableIntStateOf(0) }
-    var minute by remember { mutableIntStateOf(0) }
     var pickSpeciesDo by remember { mutableStateOf<SpeciesDo?>(null) }
-    var days by remember { mutableStateOf(Days.NULL) }
-    var month by remember { mutableStateOf(-1) }
-    var recType by remember { mutableStateOf(RecurrenceType.DAILY) }
 
-    showAlertDialog1 (
+    var idSpecies by remember { mutableStateOf(1) }
+    var idOccupation by remember { mutableStateOf(1) }
+
+    ShowDialogOccupationList (
         onDismissRequest = onDismissRequest,
         isAnimalDo = false,
         occupationSpecies =occupationSpecies,
         listAllOccupation = listAllOccupation,
         choixHoraire = { newVal -> choixHoraire = newVal},
-        pickSpeciesDo = {p -> pickSpeciesDo = p},
-        pickSpeciesDoValue = pickSpeciesDo,
-        recType = {r -> recType = r},
-        recTypeValue = recType,
-        heure ={h -> heure = h},
-        minute ={m -> minute = m},
-        days ={d -> days = d},
-        month = { newMonth -> month = newMonth },
-        year ={})
-
+        setIds = { sp, occ ->
+            idSpecies = sp
+            idOccupation = occ })
     if(choixHoraire) {
-        alertDialog2(
+        ShowDialogModifyOccupation(
+            onDismissRequest = {
+                onDismissRequest()
+                choixHoraire = false
+            },
             model = model,
+            id = idSpecies,
+            idOccupation = idOccupation,
+            occupationSpecies =occupationSpecies,
             isAnimalDo = false,
-            id = pickSpeciesDo?.idSpecies ?: -1,
-            choixHoraire = { newVal -> choixHoraire = newVal},
-            recType = {r -> recType = r},
-            recTypeValue = recType,
-            heure ={h -> heure = h},
-            heureValue = heure,
-            minute ={m -> minute = m},
-            minuteValue = minute,
-            days ={d -> days = d},
-            daysValue = days,
-            month = { newMonth -> month = newMonth },
-            monthValue = month)
+        )
     }
 }
 
 @Composable
 fun NumberPicker(value: Int, onValueChange: (Int) -> Unit, range: IntRange, step: Int = 1) {
+    //TODO See if put a hourpicker
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = {
             val newVal = if (value - step < range.first) range.last else value - step

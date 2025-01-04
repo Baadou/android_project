@@ -67,14 +67,24 @@
         <item>Sélectionner l\'heure</item>
         <item>Confirmer</item>
         <item>Retour</item>
+        <item>Occupation unitaire</item>
+        <item>Occupation quotidienne</item>
+        <item>Occupation hebdomadaire</item>
+        <item>vous attends</item>
+        <item>Rappel pour : </item>
+        <item>tniquement le </item>
+        <item>tout les </item>
+        <item>tout les jours à </item>
+        <item>à</item>
+        <item>lundi</item>
+        <item>mardi</item>
+        <item>mercredi</item>
+        <item>jeudi</item>
+        <item>vendredi</item>
+        <item>samedi</item>
+        <item>dimanche</item>
+        <item>Récurence</item>
     </string-array>
-
-
-
-
-
-
-
 
     <string-array name="eng">
         <item>Next activities</item>
@@ -127,7 +137,23 @@
         <item>Select hour</item>
         <item>Ok</item>
         <item>Back</item>
-
+        <item>Unique activity</item>
+        <item>Daily activity </item>
+        <item>Weekly activity</item>
+        <item>is waiting for you</item>
+        <item>Reminder to </item>
+        <item>only on  </item>
+        <item>every week on </item>
+        <item>everyday </item>
+        <item>at</item>
+        <item>monday</item>
+        <item>tuesday</item>
+        <item>wednesday</item>
+        <item>thursday</item>
+        <item>friday</item>
+        <item>saturday</item>
+        <item>sunday</item>
+        <item>Recurrence</item>
     </string-array>
 
     <string-array name="animalsName">

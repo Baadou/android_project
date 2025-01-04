@@ -2,7 +2,6 @@ package com.example.projet
 
 import android.app.Activity
 import android.app.Activity.RESULT_OK
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -25,17 +24,14 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BakeryDining
 import androidx.compose.material.icons.filled.Brightness2
 import androidx.compose.material.icons.filled.Brightness6
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EmojiFoodBeverage
 import androidx.compose.material.icons.filled.FontDownload
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -64,8 +60,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.projet.ui.theme.PersonalisedText
 import com.example.projet.ui.theme.ProjetTheme
-
-//TODO select de theme colors
 
 var OPTION_ACT_TAG = "OptionAct"
 
@@ -101,8 +95,7 @@ class OptionsActivity : ComponentActivity() {
                                 it, changesRecreationTemp  = {
                                     activity.recreate()
                                     activity.setResult(RESULT_OK, intent)
-                                },
-                                context = context)
+                                })
                             })
                         }
                 }
@@ -244,7 +237,6 @@ fun AddOptionFont(changesRecreationTemp: () -> Unit) {
             expanded = expanded,
             onExpandedChange = { expanded = !expanded }
         ) {
-
             TextField(
                 value = PreferencesLoader.getActualFont().toString().removePrefix("FontFamily."),
                 onValueChange = { },
@@ -353,8 +345,7 @@ private fun BottomResetButton(changesRecreationTemp: () -> Unit) {
 @Composable
 fun AddOptions(
     i: Int,
-    changesRecreationTemp: () -> Unit,
-    context: Context
+    changesRecreationTemp: () -> Unit
 ){
     if (i == 0) {
         AddOptionTheme(changesRecreationTemp)
