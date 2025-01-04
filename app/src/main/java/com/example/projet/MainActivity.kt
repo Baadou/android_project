@@ -63,25 +63,24 @@ import androidx.window.core.layout.WindowWidthSizeClass
 import com.example.projet.ui.theme.PersonalisedText
 import com.example.projet.ui.theme.ProjetTheme
 
-//TODO CLEAN CODE Files Modified (commit good files)
-
 //PARTICULIER REFINE
-//TODO corriger le front partout woofwoof
+//TODO [X] corriger le front partout woofwoof
 
 //MUST BE DONE
-//TODO changer nom app + logo
-//TODO QUAND SUPPR ANIMAL OU OCCUPAtIOn faut suppr les notifs avec
-//TODO ajouter a la suppr de animal do la suppr des notif
-//TODO dans modif / creation de occupation faire un selection dhoraire
-//TODO Ajouter depuis la modif d'occupation de speicies modif tout les animo(faire oucle sur tout les animal do de cette espece)
-//TODO ajouter depuis la vue d'activiter le faire de pouvoir changer les espece par defaut
-//TODO Quand on voit un activité il faut aussi preciser la freq
-//TODO QUAND ON AJOUTE AU SPECIES AJOUTER DANS ANIMALDO ?
-//TODO Tour des autre todo un peu partout
-//TODO si le temps affcicher par section
+//TODO [0] Premier DIALOG DE SPECIES OU ANIMAL METTRE LA FREQ DES ACTIVIER
+//TODO [1] ajouter depuis la vue d'activiter le faire de pouvoir changer les espece par defaut //RECUP LE CODE DE LA LISTE DES ACTIVITER ET LE READATPER
+//TODO [2] A LA MAJ DE SPECIES DO FAIRE LES MODIF EN CASCADE POUR ANIMAL DO
+//TODO [3] dans modif / creation de occupation faire un selection dhoraire
+//TODO [4] Ajouter depuis la modif d'occupation de speicies modif tout les animo(faire oucle sur tout les animal do de cette espece)
+//TODO [6] BUG quand on a une activité suppr depuis les animo
+//TODO [7~] Quand on voit un activité il faut aussi preciser la freq
+//TODO [8] QUAND ON AJOUTE Occupatiton AU SPECIES AJOUTER DANS ANIMALDO ?
+//TODO [9] Tour des autre TODO un peu partout
+//TODO [10] CORRECT FRENCH ENCORE
 
 //PLUS
-//TODO ajouter les photo
+//TODO [Z] si le temps affcicher par section
+//TODO [Z] ajouter les photo
 
 
 const val MAIN_TAG = "MainAct"

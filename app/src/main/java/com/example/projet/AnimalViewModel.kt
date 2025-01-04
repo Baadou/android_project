@@ -196,12 +196,15 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
 
     fun suppAnimalDo(idAnimal: Int,idOccupation: Int) {
         viewModelScope.launch(Dispatchers.IO) {
+            ourWorkerManager.suppressNotification(
+                dao.loadOccupationsOfAnAnimal(idAnimal, idOccupation).firstOrNull())
             dao.deleteAnimalDoById(idAnimal = idAnimal, idOccupation = idOccupation)
             erreurIns.intValue = 4
         }
     }
 
     fun suppSpeciesDo(idSpecies: Int, idOccupation: Int) {
+        //TODO SI WITH OPTION
         viewModelScope.launch(Dispatchers.IO) {
             dao.deleteSpeciesDoById(idSpecies = idSpecies, idOccupation = idOccupation)
             erreurIns.intValue = 4
@@ -285,6 +288,8 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
 
     fun suppAnimal(animals: Animals) {
         viewModelScope.launch(Dispatchers.IO) {
+            ourWorkerManager.suppressNotification(
+                dao.loadOccupationsOfAnAnimal(idAni = animals.idAnimal).firstOrNull())
             dao.deleteAnimals(animals)
             erreurIns.intValue = 4
         }
@@ -292,6 +297,8 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
 
     fun suppSpecies(species: Species) {
         viewModelScope.launch(Dispatchers.IO) {
+            ourWorkerManager.suppressNotification(
+                dao.loadAnimalDoFromASpecies(idSpecies = species.idSpecies).firstOrNull())
             dao.deleteSpecies(species)
             erreurIns.intValue = 4
         }
@@ -299,6 +306,8 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
 
     fun suppOccupation(occupation: Occupation) {
         viewModelScope.launch(Dispatchers.IO) {
+            ourWorkerManager.suppressNotification(
+                dao.loadAnimalDoOfOneOccupation(idOccupation = occupation.idOccupation).firstOrNull())
             dao.deleteOccupation(occupation)
             erreurIns.intValue = 4
         }

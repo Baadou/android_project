@@ -9,12 +9,10 @@ import android.content.Context.NOTIFICATION_SERVICE
 import android.content.Intent
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import androidx.lifecycle.Observer
 import androidx.work.Data
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
@@ -25,7 +23,6 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.temporal.ChronoUnit
-import java.time.temporal.TemporalAdjusters
 import java.util.concurrent.TimeUnit
 
 //TOUTE CETTE CLASSE EST RECUPERER DU TP10 DONC ELLE SERA A ADAPTER ET A MODIFIER SELON LES BESOIN PRECIS DE NOTRE APP
@@ -189,6 +186,17 @@ object ourWorkerManager{
             .putString("CHANNEL_ID", channelId)
             .putInt("INDEX", notifId)
             .build()
+    }
+
+    fun suppressNotification(animalDo: AnimalDo?) {
+        if(animalDo != null)
+            WorkManager.getInstance(context).cancelAllWorkByTag(animalDo.getTagNotification())
+    }
+
+    fun suppressNotification(animalDoList: List<AnimalDo?>?) {
+        animalDoList?.forEach { animalDo ->
+            suppressNotification(animalDo)
+        }
     }
 }
 

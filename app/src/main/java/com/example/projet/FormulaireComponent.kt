@@ -269,6 +269,7 @@ fun FormSpe(
                             }
                         } else {
                             Text(
+                                //FORMAT HERE
                                 text = PersonalisedText.getStringFromId(41),
                                 style = PersonalisedText.getTextStyleTitle(colorScheme)
                             )
@@ -463,6 +464,7 @@ fun FormAnimal(
                         if(listOcc.isNotEmpty()){
                             listOcc.forEach { idOcc ->
                                 Text(
+                                    //TODO FORMAT HERE
                                     text = "${listOccupation.find { it.idOccupation == idOcc }?.name} à " +
                                             "${listOccupationAnimal.find { it.idAnimal == animal!!.idAnimal && it.idOccupation == idOcc }?.heure}h" +
                                             listOccupationAnimal.find { it.idAnimal == animal!!.idAnimal && it.idOccupation == idOcc }?.minute.toString()
@@ -691,7 +693,7 @@ fun ShowDialogOccupationList(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, DelicateCoroutinesApi::class)
 @Composable
 fun ShowDialogModifyOccupation(
     onDismissRequest: () -> Unit,
@@ -769,20 +771,18 @@ fun ShowDialogModifyOccupation(
                 onClick = {
                 onDismissRequest()
                 if (isAnimalDo){
-                    if (context != null) {
-                        GlobalScope.launch {
-                            model.modifAnimalDo(
-                                id,
-                                idOccupation,
-                                heure,
-                                minute,
-                                recurrenceType,
-                                month = month,
-                                days = days,
-                                yearNum = yearNum,
-                                dayNum = dayNum
-                            )
-                        }
+                    GlobalScope.launch {
+                        model.modifAnimalDo(
+                            id,
+                            idOccupation,
+                            heure,
+                            minute,
+                            recurrenceType,
+                            month = month,
+                            days = days,
+                            yearNum = yearNum,
+                            dayNum = dayNum
+                        )
                     }
                 } else {
                     model.modifSpeciesDo(id, idOccupation, heure, minute, recurrenceType, days = days, month = month)

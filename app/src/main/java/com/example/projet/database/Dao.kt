@@ -59,8 +59,14 @@ interface Dao {
     @Query("SELECT * FROM AnimalDo WHERE idAnimal = :idAni")
     fun loadOccupationsOfAnAnimal(idAni: Int) : Flow<List<AnimalDo>>
 
+    @Query("SELECT * FROM AnimalDo WHERE idAnimal IN (SELECT idAnimal FROM Animals WHERE idSpecies = :idSpecies)")
+    fun loadAnimalDoFromASpecies(idSpecies: Int) : Flow<List<AnimalDo>>
+
     @Query("SELECT * FROM AnimalDo WHERE idAnimal = :idAni AND idOccupation =:idOccupation")
     fun loadOccupationsOfAnAnimal(idAni: Int, idOccupation: Int) : Flow<AnimalDo>
+
+    @Query("SELECT * FROM AnimalDo WHERE idOccupation = :idOccupation")
+    fun loadAnimalDoOfOneOccupation (idOccupation: Int) : Flow<List<AnimalDo>>
 
     @Query("SELECT * FROM AnimalDo")
     fun loadAllOccupationsOfAllAnimal() : Flow<List<AnimalDo>>
