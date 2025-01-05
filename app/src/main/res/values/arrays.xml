@@ -27,7 +27,7 @@
         <item>Francais</item>
         <item>Anglais</item>
         <item>Police</item>
-        <item>Exemple pour la police</item>
+        <item>Example pour la police</item>
         <item>Activité</item>
         <item>Espece</item>
         <item>Accueil</item>
@@ -72,9 +72,9 @@
         <item>Occupation hebdomadaire</item>
         <item>vous attends</item>
         <item>Rappel pour : </item>
-        <item>tniquement le </item>
-        <item>tout les </item>
-        <item>tout les jours à </item>
+        <item>uniquement le</item>
+        <item>tout les</item>
+        <item>tout les jours</item>
         <item>à</item>
         <item>lundi</item>
         <item>mardi</item>
@@ -154,7 +154,7 @@
         <item>Select the day of the week</item>
         <item>Back</item>
         <item>Select hour</item>
-        <item>Ok</item>
+        <item>OK</item>
         <item>Back</item>
         <item>Unique activity</item>
         <item>Daily activity </item>
