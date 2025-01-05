@@ -2,11 +2,6 @@ package com.example.projet
 
 import android.app.DatePickerDialog
 import android.content.Context
-import android.net.Uri
-import android.util.Log
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,12 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material3.AlertDialog
@@ -54,10 +47,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil.compose.rememberAsyncImagePainter
 import com.example.projet.database.AnimalDo
 import com.example.projet.database.Animals
 import com.example.projet.database.Days
@@ -69,7 +60,6 @@ import com.example.projet.ui.theme.PersonalisedText
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import java.io.File
 import java.time.LocalTime
 import java.util.Calendar
 
@@ -919,13 +909,11 @@ fun FormAnimal(
     var nom by remember { mutableStateOf("") }
     val idEsp = remember { mutableIntStateOf(0) }
     var valDefault by remember { mutableStateOf(false) }
-    var lienImage by remember { mutableStateOf<Uri?>(null) }
     val listOcc = remember { mutableStateListOf<Int>().apply { addAll(occ) } }
     LaunchedEffect(Unit) {
         if (modif) {
             nom = animal!!.nom
             idEsp.intValue = animal.idSpecies
-            lienImage = Uri.parse(animal.image)
         }
     }
     val listSpeciesDo = model.occupationsSpecies.collectAsState(initial = emptyList()).value
@@ -937,12 +925,6 @@ fun FormAnimal(
     val listOccupationAnimal = model.occupationOfAllAnimals.collectAsState(initial = emptyList()).value
     val isFormValid = nom.isNotBlank() && idEsp.intValue != 0
     var formHoraire by remember { mutableStateOf(false) }
-    val choixImage = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { lien: Uri? ->
-        if (lien != null) {
-            val path = copyImageInterne(context, lien)
-            lienImage = Uri.fromFile(File(path))
-        }
-    }
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
@@ -950,11 +932,11 @@ fun FormAnimal(
                 Button(
                     onClick = {
                         if(modif){
-                            val aniModif = animal!!.copy(nom = nom, idSpecies = idEsp.intValue, image = lienImage.toString())
+                            val aniModif = animal!!.copy(nom = nom, idSpecies = idEsp.intValue)
                             model.modifAnimal(aniModif)
                         } else {
                             GlobalScope.launch {
-                                model.addAnimal(nom, idEsp.intValue, listOcc, lienImage.toString())
+                                model.addAnimal(nom, idEsp.intValue, listOcc)
                             }
                         }
                         out()
@@ -1037,20 +1019,6 @@ fun FormAnimal(
                             )
                         }
                     }
-                    item { Text(
-                            text = "Image",
-                            style = PersonalisedText.getTextStyleTitle(),
-                        )
-                    }
-                    item {
-                        val imageModifier = Modifier.size(250.dp).padding(10.dp)
-                        if (lienImage.toString() != "null") {
-                            Log.d("test,", "lien image : $lienImage")
-                            Image(painter = rememberAsyncImagePainter(lienImage), contentDescription = "Image par défaut", modifier = imageModifier)
-                        } else {
-                            Image(painter = painterResource(id = R.drawable.outline_sound_detection_dog_barking_24), contentDescription = "Image par défaut", modifier = imageModifier)
-                        }
-                    }
                     item {
                         IconButton(onClick = onEditClick) {
                             Icon(Icons.Default.Edit, contentDescription = "Modifier")
@@ -1073,7 +1041,9 @@ fun FormAnimal(
                         }
                     }
                 } else {
+
                     item {
+
                         TextField(
                             value = nom,
                             onValueChange = { nom = it },
@@ -1179,22 +1149,6 @@ fun FormAnimal(
                                 }
                             }
                         }
-                        Text(
-                            text = "Image",
-                            style = PersonalisedText.getTextStyle()
-                        )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(8.dp)
-                        ) {
-                            Button(onClick = { choixImage.launch("image/*") }) {
-                                Text(text = "Choisir", style = PersonalisedText.getTextStyle())
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            if (lienImage != null) {
-                                Icon(Icons.Default.Check, contentDescription = "Image")
-                            }
-                        }
                     }
                 }
             }
@@ -1211,15 +1165,6 @@ fun FormAnimal(
                 },)
     }
 }
-
-fun copyImageInterne(context: Context, uri: Uri): String {
-    val file = File(context.filesDir, "image_${System.currentTimeMillis()}.jpg")
-    context.contentResolver.openInputStream(uri)?.use { input ->
-        file.outputStream().use { input.copyTo(it) }
-    }
-    return file.absolutePath
-}
-
 
 @Composable
 fun ShowDialogOccupationList(

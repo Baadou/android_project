@@ -1,8 +1,6 @@
 package com.example.projet
 
 import android.content.Context
-import android.util.Log
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,11 +40,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import coil.compose.rememberAsyncImagePainter
 import com.example.projet.database.AnimalDo
 import com.example.projet.database.Animals
 import com.example.projet.database.Occupation
@@ -60,7 +56,6 @@ import com.example.projet.database.getTomorrow
 import com.example.projet.ourWorkerManager.getDelay
 import com.example.projet.ui.theme.PersonalisedText
 import java.time.LocalTime
-import coil.compose.rememberImagePainter
 
 
 @Composable
@@ -380,14 +375,6 @@ fun AnimalScreen(model: AnimalViewModel = viewModel(), context: Context) {
                         }
                         .padding(5.dp, 3.dp, 5.dp, 0.dp)) {
                     Row (verticalAlignment = Alignment.CenterVertically){
-                        val lienImage = anis.image
-                        val imageModifier = Modifier.size(50.dp)
-                        if (lienImage != "null") {
-                            Log.d("test,", "lien image : $lienImage")
-                            Image(painter = rememberAsyncImagePainter(lienImage), contentDescription = "Image par défaut", modifier = imageModifier)
-                        } else {
-                            Image(painter = painterResource(id = R.drawable.outline_sound_detection_dog_barking_24), contentDescription = "Image par défaut", modifier = imageModifier)
-                        }
                         Text(
                             text = anis.nom,
                             modifier = Modifier
@@ -412,7 +399,7 @@ fun AnimalScreen(model: AnimalViewModel = viewModel(), context: Context) {
                             text = listSpecies.find { it.idSpecies == anis.idSpecies }?.nom ?: "",
                             modifier = Modifier
                                 .weight(1f)
-                                .padding(start = 75.dp, bottom = 10.dp),
+                                .padding(start = 46.dp, bottom = 10.dp),
                             style = PersonalisedText.getTextStyleUnderText(),
                         )
                     }

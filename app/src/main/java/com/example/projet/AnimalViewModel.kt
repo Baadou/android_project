@@ -71,9 +71,9 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun addAnimal(name: String, idSpecies: Int, idOccupation: List<Int>, lien : String){
+    fun addAnimal(name: String, idSpecies: Int, idOccupation: List<Int>){
         viewModelScope.launch(Dispatchers.IO) {
-                val idAni = dao.insertAnimals(Animals(idSpecies = idSpecies, nom = name, image = lien))
+                val idAni = dao.insertAnimals(Animals(idSpecies = idSpecies, nom = name))
                 if (idAni == -1L) {
                     erreurIns.intValue = 1
                 } else {
@@ -428,7 +428,7 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
 
     suspend fun getAnimalNameFromId(idAnimal: Int): String {
         val animal = dao.loadAnAnimal(idAnimal).firstOrNull()
-            ?: Animals(idAnimal = 0, idSpecies = 0, nom = "UNKNOWN", image = "UNKNOWN")
+            ?: Animals(idAnimal = 0, idSpecies = 0, nom = "UNKNOWN")
         return animal.nom
     }
 
