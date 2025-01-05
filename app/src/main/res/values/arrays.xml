@@ -28,8 +28,8 @@
         <item>Anglais</item>
         <item>Police</item>
         <item>Exemple pour la police</item>
-        <item>Ajouter une activité</item>
-        <item>Ajouter une espece</item>
+        <item>Activité</item>
+        <item>Espece</item>
         <item>Accueil</item>
         <item>Annuler</item>
         <item>Valider</item>
@@ -56,7 +56,7 @@
         <item>Description de l\'activié</item>
         <item>Nom de l\'espece</item>
         <item>Description de l\'espece</item>
-        <item>Modifier une espèce</item>
+        <item>Espèce</item>
         <item>Réglages par défaut</item>
         <item>Aucune activité programmé</item>
         <item>Modifier horaire d\'activité</item>
@@ -85,6 +85,24 @@
         <item>dimanche</item>
         <item>Récurence</item>
         <item>Modifier une activité</item>
+        <item>Periodicité</item>
+        <item>Modifier les activtité des animaux</item>
+        <item>Modifier les activité pour les espece</item>
+        <item>Choisire une periodicité</item>
+        <item>Espece</item>
+        <item>Aucune espece ne fait ca</item>
+        <item>Quelle espece fait cette activité : </item>
+        <item>Séléction du jour</item>
+        <item>Sans Description</item>
+        <item>prévue pour</item>
+        <item>dans</item>
+        <item>Erreur lors de l\'insertion</item>
+        <item>Insertion OK</item>
+        <item>Modification OK</item>
+        <item>Suppression OK</item>
+        <item>Gerer les activier et les espèce</item>
+        <item>Les activités</item>
+        <item>Les espèces</item>
     </string-array>
 
     <string-array name="eng">
@@ -99,8 +117,8 @@
         <item>English</item>
         <item>Font</item>
         <item>Sample for the font</item>
-        <item>Add a new activity</item>
-        <item>Add a species</item>
+        <item>Activities</item>
+        <item>Species</item>
         <item>Home</item>
         <item>Cancel</item>
         <item>Validate</item>
@@ -127,7 +145,7 @@
         <item>Activity description</item>
         <item>Species name</item>
         <item>Species description</item>
-        <item>Modify a species</item>
+        <item>Species</item>
         <item>Reset parameters</item>
         <item>No future activities </item>
         <item>Modify when to be notified</item>
@@ -154,8 +172,26 @@
         <item>friday</item>
         <item>saturday</item>
         <item>sunday</item>
-        <item>Recurrence</item>
+        <item>Periodicity</item>
         <item>Modify the activity</item>
+        <item>Periodicity</item>
+        <item>Modify existent occupation of animals</item>
+        <item>Modify occupation for the species</item>
+        <item>Choose a periodicity</item>
+        <item>Species</item>
+        <item>No species does this</item>
+        <item>What species does this : </item>
+        <item>Select date</item>
+        <item>No description</item>
+        <item>schedule for</item>
+        <item>in</item>
+        <item>Error with insert</item>
+        <item>Insert OK</item>
+        <item>Modification OK</item>
+        <item>Delete OK</item>
+        <item>Manage activities and species</item>
+        <item>Activities</item>
+        <item>Species</item>
     </string-array>
 
     <string-array name="animalsName">

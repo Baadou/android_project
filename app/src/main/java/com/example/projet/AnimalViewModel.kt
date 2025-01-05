@@ -29,7 +29,6 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
     private val dao by lazy { AnimalsDB.getDataBase(application).ourDao() }
     var erreurIns= mutableIntStateOf(0)
 
-    //TODO DEV CASCADE ADD
     fun addOccupationAndSpeciesDo(
         nom: String, description: String, listToAdd: List<Int>,
         heure: Int, minute: Int,
@@ -110,10 +109,12 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch(Dispatchers.IO) {
             dao.updateAnimalDo(animalDo)
         }
-        val data = ourWorkerManager.buildDataFrom(getAnimalNameFromId(id),
+        val data = ourWorkerManager.buildDataFrom(
+            getAnimalNameFromId(id),
             getOccupationNameFromId(idOccupation),
             recurrenceType.getChannelId(),
-            LocalTime.now().nano*recurrenceType.numberInt)
+            "$idOccupation+$id+${recurrenceType.numberInt}".hashCode()
+        )
         ourWorkerManager.scheduleNotification(animalDo , data)
     }
 
@@ -148,7 +149,6 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
                         days = occupation.days ?: Days.NULL,
                     )
                 } else {
-                    //TODO QUELLE GENRE DE CAS DEVRAIS ETRE ERR ?
                     addAnimalDo(
                         idAnimal = id, idOccupation = idOccupation[i], heure = 12, minute = 12
                     )
@@ -162,13 +162,26 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
             val occSpecies = dao.loadOccupationsOfASpecies(idSpecies).first()
             val occupation = occSpecies.find { it.idSpecies == idSpecies && it.idOccupation == idOccupation }
             if (occupation != null) {
-                addAnimalDo(
-                    idAnimal = id,
-                    idOccupation = idOccupation,
-                    heure = occupation.heure,
-                    minute = occupation.minute,
-                    days = occupation.days ?: Days.NULL,
-                )
+                if(occupationOfAllAnimals.first().find
+                    { it.idAnimal == id && it.idOccupation == idOccupation } == null){
+                    addAnimalDo(
+                        idAnimal = id,
+                        idOccupation = idOccupation,
+                        recurrenceType = occupation.recurrenceType,
+                        heure = occupation.heure,
+                        minute = occupation.minute,
+                        days = occupation.days ?: Days.NULL,
+                    )
+                } else {
+                    modifAnimalDo(
+                        id,
+                        idOccupation = idOccupation,
+                        recurrenceType = occupation.recurrenceType,
+                        heure = occupation.heure,
+                        minute = occupation.minute,
+                        days = occupation.days ?: Days.NULL,
+                    )
+                }
             } else {
                 addAnimalDo(
                     idAnimal = id, idOccupation = idOccupation, heure = 12, minute = 12
@@ -207,10 +220,12 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
             )
         }
         ourWorkerManager.scheduleNotification(animalDo ,
-            ourWorkerManager.buildDataFrom(getAnimalNameFromId(idAnimal),
+            ourWorkerManager.buildDataFrom(
+                getAnimalNameFromId(idAnimal),
                 getOccupationNameFromId(idOccupation),
                 recurrenceType.getChannelId(),
-                LocalTime.now().nano*recurrenceType.numberInt))
+                "$idOccupation+$idAnimal+${recurrenceType.numberInt}".hashCode()
+            ))
     }
 
     suspend fun addAnimalDo(
@@ -241,10 +256,12 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
             )
         }
         ourWorkerManager.scheduleNotification(animalDo ,
-            ourWorkerManager.buildDataFrom(getAnimalNameFromId(idAnimal),
+            ourWorkerManager.buildDataFrom(
+                getAnimalNameFromId(idAnimal),
                 getOccupationNameFromId(idOccupation),
                 recurrenceType.getChannelId(),
-                LocalTime.now().nano*recurrenceType.numberInt))
+                "$idOccupation+$idAnimal+${recurrenceType.numberInt}".hashCode()
+            ))
     }
 
 
@@ -257,11 +274,20 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun suppSpeciesDo(idSpecies: Int, idOccupation: Int) {
-        //TODO SI WITH OPTION CASCADE pour animal
+    fun suppSpeciesDo(idSpecies: Int, idOccupation: Int, doModifCascadeAnimal: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             dao.deleteSpeciesDoById(idSpecies = idSpecies, idOccupation = idOccupation)
             erreurIns.intValue = 4
+            if(doModifCascadeAnimal){
+                occupationOfAllAnimals.first().forEach{
+                        occA ->
+                    val ani = animals.first().find { it.idSpecies == idSpecies }
+                    if (occA.idOccupation == idOccupation &&
+                        occA.idAnimal ==ani?.idAnimal ){
+                        suppAnimalDo(occA.idAnimal, idOccupation)
+                    }
+                }
+            }
         }
     }
 
@@ -503,6 +529,23 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
                         remplirAnimalDo(animal.idAnimal, idSpecies, idOccupation)
                 }
             }
+        }
+    }
+
+    fun suppOccupationById(occId: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            ourWorkerManager.suppressNotification(
+                dao.loadAnimalDoOfOneOccupation(idOccupation = occId).firstOrNull())
+            deleteOccupationById(occId)
+            erreurIns.intValue = 4
+        }
+
+    }
+
+    private fun deleteOccupationById(occId: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            occupations.first().find { it.idOccupation == occId }?.let { dao.deleteOccupation(it) }
+            erreurIns.intValue = 4
         }
     }
 

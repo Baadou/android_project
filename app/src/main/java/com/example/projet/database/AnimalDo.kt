@@ -53,7 +53,7 @@ data class  AnimalDo(
             RecurrenceType.UNIQUE -> {
                 if(yearNum != null && monthNum != null && dayNum != null){
                     val l = LocalDate.of(yearNum, monthNum, dayNum)
-                    return getStringFromId(55) + " $l "+
+                    return getStringFromId(55) + " ${l.dayOfMonth}/${l.monthValue}/${l.year} "+
                             getStringFromId(58) + " " +
                             "${heure}h${minute.toString().padStart(2, '0')}"
                 }

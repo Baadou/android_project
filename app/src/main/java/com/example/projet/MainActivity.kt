@@ -60,22 +60,6 @@ import androidx.window.core.layout.WindowWidthSizeClass
 import com.example.projet.ui.theme.PersonalisedText
 import com.example.projet.ui.theme.ProjetTheme
 
-//PARTICULIER REFINE
-//TODO [X] corriger le front partout woofwoof
-
-//MUST BE DONE
-//TODO TOUT LES TODO TEXT
-
-//TODO ELLE ARRIVE EN MEME TEMPS DAILY KO (suprela precedante) WEEKLY OK ? retester ET TESTER UNIQUE
-//TODO [7~] CLEAN VIEW OF MAIN MENU
-//TODO SUPPR UNIQUE ANIMAL DO
-//TODO [9] Tour des autre TODO un peu partout
-
-//PLUS
-//TODO [Z] si le temps affcicher par section
-//TODO [Z] ajouter les photo
-
-
 const val MAIN_TAG = "MainAct"
 
 class MainActivity : ComponentActivity() {
@@ -144,15 +128,14 @@ fun EcranPortrait(activity: Activity, context: Context) {
                     topBarTitle.value = PersonalisedText.getStringFromId(1)
                     AnimalScreen(context = context) }
                 composable("add") {
-                    topBarTitle.value = "Que souhaitez vous ajouter ?"
-                    //topBarTitle.value = PersonalisedText.getStringFromId(2)
+                    topBarTitle.value = PersonalisedText.getStringFromId(83)
                     AddScreenPortrait (navController = navController) }
                 composable("listSpecies") {
-                    topBarTitle.value = "Les espèces"
+                    topBarTitle.value = PersonalisedText.getStringFromId(85)
                     ListSpecies()
                 }
                 composable("listOccupation") {
-                    topBarTitle.value = "Les activités"
+                    topBarTitle.value = PersonalisedText.getStringFromId(84)
                     ListOccupation()
                 }
             }
@@ -196,10 +179,6 @@ fun AppTopBar(activity: Activity, topBarTitle: MutableState<String>) {
         }
     }
     CenterAlignedTopAppBar(
-        /*colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            titleContentColor = MaterialTheme.colorScheme.primary,
-        ),*/
         title = {
             Text(
                 topBarTitle.value,

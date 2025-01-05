@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.SportsBasketball
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -60,54 +59,62 @@ import java.time.LocalTime
 
 @Composable
 fun AddScreenPortrait(navController: NavHostController) {
-    Column {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                //.border(2.dp,Color(0xfffaf0e6))
-                .clickable { navController.navigate("listOccupation") { popUpTo("add") }},
-            //colors = CardDefaults.cardColors(containerColor = Color(0x00000000))
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center, //
-                modifier = Modifier.fillMaxSize().padding(16.dp)
+    Box(modifier = Modifier
+        .padding(10.dp)
+        .fillMaxWidth(),
+        contentAlignment = Alignment.Center,
+        ){
+        Column {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(0.dp, 5.dp, 0.dp, 5.dp)
+                    .clickable { navController.navigate("listOccupation") { popUpTo("add") } },
             ) {
-                Icon(
-                    imageVector = Icons.Filled.SportsBasketball,
-                    contentDescription = "Icone activite",
-                    modifier = Modifier.size(48.dp) //
-                )
-                Spacer(modifier = Modifier.width(16.dp))
-                Text(
-                    text = PersonalisedText.getStringFromId(11),
-                    style = PersonalisedText.getTextStyle()
-                )}
-        }
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                //.border(2.dp,Color(0xfffaf0e6))
-                .clickable { navController.navigate("listSpecies") { popUpTo("add") } },
-            //colors = CardDefaults.cardColors(containerColor = Color(0x00000000))
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center, //
-                modifier = Modifier.fillMaxSize().padding(16.dp)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center, //
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.SportsBasketball,
+                        contentDescription = "Icone activite",
+                        modifier = Modifier.size(48.dp) //
+                    )
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Text(
+                        text = PersonalisedText.getStringFromId(11),
+                        style = PersonalisedText.getTextStyle()
+                    )}
+            }
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(0.dp, 5.dp, 0.dp, 5.dp)
+                    .clickable { navController.navigate("listSpecies") { popUpTo("add") } },
             ) {
-                Icon(
-                    imageVector = Icons.Filled.AddCircle,
-                    contentDescription = "Icône espece",
-                    modifier = Modifier.size(48.dp)
-                )
-                Spacer(modifier = Modifier.width(16.dp))
-                Text(
-                    text = PersonalisedText.getStringFromId(12),
-                    style = PersonalisedText.getTextStyle()
-                ) }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center, //
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(16.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.AddCircle,
+                        contentDescription = "Icône espece",
+                        modifier = Modifier.size(48.dp)
+                    )
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Text(
+                        text = PersonalisedText.getStringFromId(12),
+                        style = PersonalisedText.getTextStyle()
+                    ) }
+            }
         }
     }
 }
@@ -126,20 +133,27 @@ fun ListSpecies(model: AnimalViewModel = viewModel()) {
         LazyColumn {
             itemsIndexed(species) { _, spe ->
                 Card(modifier = Modifier
-                        .clickable {
-                            pickSpecies = spe
-                            showForm = true
-                            editForm = false
-                            listOccPickSpecies.clear()
-                            listOccPickSpecies.addAll(listOccupationSpecies.filter { it.idSpecies == spe.idSpecies }.map { it.idOccupation })
-                        }
+                    .clickable {
+                        pickSpecies = spe
+                        showForm = true
+                        editForm = false
+                        listOccPickSpecies.clear()
+                        listOccPickSpecies.addAll(
+                            listOccupationSpecies
+                                .filter { it.idSpecies == spe.idSpecies }
+                                .map { it.idOccupation })
+                    }
+                    .padding(5.dp, 3.dp, 5.dp, 0.dp)
                 ) {
                     Row (verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                text = spe.nom + " (${if(spe.description!="") spe.description else "sans description"})",
-                                modifier = Modifier.weight(1f)
+                                text = spe.nom + " (${
+                                    if(spe.description!="") spe.description 
+                                    else PersonalisedText.getStringFromId(76)})",
+                                modifier = Modifier
+                                    .weight(1f)
                                     .padding(start = 16.dp),
-                                style = PersonalisedText.getTextStyleUnderText(),
+                                style = PersonalisedText.getTextStyleTitle(),
                                 color = Color.Black
                             )
                         IconButton(
@@ -209,7 +223,7 @@ fun ListSpecies(model: AnimalViewModel = viewModel()) {
 
 @Composable
 fun IncomingOccupationScreen(model: AnimalViewModel = viewModel()) {
-    val allOccupationAnimal = model.occupationOfTodayAndTomorrow(
+    val occupationForTodayAndTomorow = model.occupationOfTodayAndTomorrow(
         days = getCurrentDay(), month = getCurrentMonth(),
         tomorrow = getTomorrow(), year = getCurrentYear(),
         dayNum = getDayNum()
@@ -217,64 +231,55 @@ fun IncomingOccupationScreen(model: AnimalViewModel = viewModel()) {
     val allAnimals = model.animals.collectAsState(initial = emptyList()).value
     val allOccupation = model.occupations.collectAsState(initial = emptyList()).value
     val currentTime = LocalTime.now()
-    val sortedAllOccupationAnimals = allOccupationAnimal.sortedWith(compareBy<AnimalDo> { occs ->
-        val trieFuturPassee = LocalTime.of(occs.heure, occs.minute)
-        if (trieFuturPassee.isBefore(currentTime)) 1 else 0
-    }.thenBy { occs ->
-        val trieOrdre = LocalTime.of(occs.heure, occs.minute)
-        trieOrdre
-    })
+    val sortedAllOccupationAnimals =
+        occupationForTodayAndTomorow.filter {
+            getDelay(it) in 0..86400
+        }.sortedWith(compareBy<AnimalDo> { occs ->
+            val trieFuturPassee = LocalTime.of(occs.heure, occs.minute)
+            if (trieFuturPassee.isBefore(currentTime)) 1 else 0
+        }.thenBy { occs ->
+            val trieOrdre = LocalTime.of(occs.heure, occs.minute)
+            trieOrdre
+        })
 
     LazyColumn{
         itemsIndexed(sortedAllOccupationAnimals) { index, occs ->
-            val occNextTime =occs.getNextTime()
-            val delay =  getDelay(occs)
-            if(delay <= 86400){
-                Column {
-                    val animal = allAnimals.find { it.idAnimal == occs.idAnimal }
-                    Card(
-                        //colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6)),
-                        onClick = {}) {
-                        Row(
-                            modifier = Modifier.fillMaxSize(),
-                            verticalAlignment = Alignment.CenterVertically
+            val delay = getDelay(occs)
+            Column {
+                val animal = allAnimals.find { it.idAnimal == occs.idAnimal }
+                Card(
+                    onClick = {},
+                    modifier = Modifier.padding(top = 5.dp, bottom =  5.dp, start = 15.dp, end = 15.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                //TODO See clean or change format
-                                Text(
-                                    text = animal?.nom ?: "",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    modifier = Modifier.padding(bottom = 4.dp),
-                                    //color = Color.Black
-                                )
-                                Text(
-                                    text = allOccupation.find { it.idOccupation == occs.idOccupation }?.name
-                                        ?: "",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    modifier = Modifier.padding(bottom = 2.dp),
-                                    //color = Color.Black
-                                )
-                                Text(
-                                    text = occs.getStringToShow(),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    //color = Color.Black
-                                )
-                                Text(
-                                    text = "Prochaine fois $occNextTime $delay",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    //color = Color.Black
-                                )
-                            }
+                            Text(
+                                text = (allOccupation.find { it.idOccupation == occs.idOccupation }?.name
+                                    ?: "") + " " + PersonalisedText.getStringFromId(77) + " " + (animal?.nom
+                                    ?: ""),
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(bottom = 10.dp, top = 5.dp),
+                            )
+                            Text(
+                                text = occs.getStringToShow()+ " " +
+                                        PersonalisedText.getStringFromId(78)+ " ${delay}s",
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(bottom = 5.dp)
+                            )
                         }
                     }
-                    if (index < sortedAllOccupationAnimals.size - 1) {
-                        HorizontalDivider(thickness = 1.dp,
-                            //color = Color.Gray
-                        )
-                    }
+                }
+                if (index < sortedAllOccupationAnimals.size - 1) {
+                    HorizontalDivider(
+                        thickness = 1.dp,
+                        modifier = Modifier.padding(40.dp, 0.dp, 40.dp, 0.dp,)
+                    )
                 }
             }
         }
@@ -297,7 +302,6 @@ fun AnimalScreen(model: AnimalViewModel = viewModel(), context: Context) {
         LazyColumn {
             itemsIndexed(ani) { _, anis ->
                 Card(
-                    //colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6)),
                     modifier = Modifier
                         .clickable {
                             pickAnimal = anis
@@ -305,14 +309,14 @@ fun AnimalScreen(model: AnimalViewModel = viewModel(), context: Context) {
                             editForm = false
                             listOccPick.clear()
                             listOccPick.addAll(occupationAnimalsList.filter { it.idAnimal == anis.idAnimal }.map { it.idOccupation })
-                        }) {
+                        }.padding(5.dp, 3.dp, 5.dp, 0.dp)) {
                     Row (verticalAlignment = Alignment.CenterVertically){
                         Text(
-                            text = anis.nom + " (${listSpecies.find { it.idSpecies == anis.idSpecies }?.nom})",
-                            modifier = Modifier.weight(1f)
+                            text = anis.nom,
+                            modifier = Modifier
+                                .weight(1f)
                                 .padding(start = 16.dp),
-                            style = PersonalisedText.getTextStyleUnderText(),
-                            //color = Color.Black
+                            style = PersonalisedText.getTextStyleTitle(),
                         )
                         IconButton(
                             onClick = {
@@ -326,6 +330,15 @@ fun AnimalScreen(model: AnimalViewModel = viewModel(), context: Context) {
                             )
                         }
                     }
+                    Row{
+                        Text(
+                            text = listSpecies.find { it.idSpecies == anis.idSpecies }?.nom ?: "",
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(start = 46.dp, bottom = 10.dp),
+                            style = PersonalisedText.getTextStyleUnderText(),
+                        )
+                    }
                 }
             }
         }
@@ -338,7 +351,6 @@ fun AnimalScreen(model: AnimalViewModel = viewModel(), context: Context) {
                 .align(Alignment.BottomEnd)
                 .padding(16.dp),
             shape = CircleShape,
-            //containerColor = Color(0xfff1b0a1)
         ) {
             Icon(Icons.Filled.Add, contentDescription = "Add Species", tint = Color.White)
         }
@@ -391,21 +403,20 @@ fun ListOccupation(model: AnimalViewModel = viewModel()) {
         LazyColumn {
             itemsIndexed(occ) { _, occs ->
                 Card(
-                    //colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6)),
                     modifier = Modifier
                         .clickable {
                             pickOccupation = occs
                             showForm = true
                             editForm = false
-                        }
+                        }.padding(5.dp, 3.dp, 5.dp, 0.dp)
                 ) {
                     Row (verticalAlignment = Alignment.CenterVertically){
                         Text(
-                            text = occs.name + " (${if(occs.description!="") occs.description else "sans description"})",
-                            modifier = Modifier.weight(1f)
-                                .padding(start = 16.dp),
-                            style = PersonalisedText.getTextStyleUnderText(),
-                            //color = Color.Black
+                            text = occs.name,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(start = 10.dp),
+                            style = PersonalisedText.getTextStyleTitle(),
                         )
                         IconButton(
                             onClick = {
@@ -419,6 +430,13 @@ fun ListOccupation(model: AnimalViewModel = viewModel()) {
                             )
                         }
                     }
+                    Row {
+                        Text(text = "(${if(occs.description!="") occs.description else PersonalisedText.getStringFromId(76)})",
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = 33.dp, bottom = 16.dp),
+                        style = PersonalisedText.getTextStyle(),
+                    ) }
                 }
             }
         }
@@ -430,10 +448,8 @@ fun ListOccupation(model: AnimalViewModel = viewModel()) {
                 .align(Alignment.BottomEnd)
                 .padding(16.dp),
             shape = CircleShape,
-            //containerColor = Color(0xfff1b0a1)
         ) {
             Icon(Icons.Filled.Add, contentDescription = "Add Activity",
-            //    tint = Color.White
             )
         }
         if (showForm && pickOccupation == null) {
@@ -475,11 +491,10 @@ fun CheckAjout(model: AnimalViewModel = viewModel(), snackbarHostState: Snackbar
     var err by model.erreurIns
     LaunchedEffect(err) {
         when (err) {
-            //TODO CHANGER STRING ICI
-            1 -> snackbarHostState.showSnackbar("erreur d'insertion")
-            2 -> snackbarHostState.showSnackbar("insertion ok")
-            3 -> snackbarHostState.showSnackbar("modification ok")
-            4 -> snackbarHostState.showSnackbar("supprimé ok")
+            1 -> snackbarHostState.showSnackbar(PersonalisedText.getStringFromId(79))
+            2 -> snackbarHostState.showSnackbar(PersonalisedText.getStringFromId(80))
+            3 -> snackbarHostState.showSnackbar(PersonalisedText.getStringFromId(81))
+            4 -> snackbarHostState.showSnackbar(PersonalisedText.getStringFromId(82))
         }
         err = 0
     }

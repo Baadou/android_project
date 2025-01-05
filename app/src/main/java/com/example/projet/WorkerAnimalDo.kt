@@ -49,7 +49,8 @@ object ourWorkerManager{
     }
 
     //Fonction pour creer une notification avec
-    fun createNotif (title : String, text : String, context: Context, id: Int, channelId: String): Boolean {
+    fun createNotif (title : String, text : String, context: Context, id: Int,
+                     channelId: String): Boolean {
         Log.d(WORKER_TAG, "creating notification")
         val notificationManager = context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         //Which activity do we launch ?
@@ -67,7 +68,6 @@ object ourWorkerManager{
             .build()
 
         Log.d(WORKER_TAG, "Notification built")
-        notificationManager.cancelAll()
         Log.d(WORKER_TAG, "notify")
         notificationManager.notify(id, notification)
         return true;
@@ -179,7 +179,10 @@ object ourWorkerManager{
             ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, req);
     }
 
-    fun buildDataFrom(nomAnimal: String, nomOcc: String, channelId:String, notifId: Int) : Data {
+    fun buildDataFrom(
+        nomAnimal: String, nomOcc: String, channelId: String,
+        notifId: Int
+    ) : Data {
         return Data.Builder()
             .putString("TITLE", nomAnimal + " " + PersonalisedText.getStringFromId(53))
             .putString("TEXT", PersonalisedText.getStringFromId(54) + " " + nomOcc)
