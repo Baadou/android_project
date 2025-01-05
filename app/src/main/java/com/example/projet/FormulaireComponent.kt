@@ -638,7 +638,9 @@ fun FormSpe(
                                 id -> model.addSpeciesDo(species.idSpecies, id, doModifCascadeAnimal)
                             }
                         } else {
-                            model.addSpecies(nom, description, speciesOcc, cascadeAnimals = doModifCascadeAnimal)
+                            model.addSpeciesAndSpeciesDo(
+                                nom, description, listToAdd
+                            )
                         }
                         out()
                     },

@@ -1,16 +1,9 @@
 package com.example.projet
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
-import android.content.res.Resources
 import android.util.Log
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.Typeface
-import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.sp
 import com.example.projet.ui.theme.PersonalisedText
 import java.util.Locale
 
@@ -23,18 +16,15 @@ private val FONT_KEY = "FONT"
 
 private val PREF_NAME = "userPreferences"
 
-@SuppressLint("StaticFieldLeak")
 object PreferencesLoader {
 
-    private lateinit var context: Context
     private var sharedPreferences: SharedPreferences? = null
     private var edit : SharedPreferences.Editor? = null
 
     fun init(context: Context) {
         if (sharedPreferences == null) {
             Log.d(PREF_TAG, "Initializing SharedPreferences")
-            this.context = context
-            sharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            sharedPreferences = context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             edit = this.sharedPreferences?.edit()
             getActualTheme()
             getActualPoliceSize()
@@ -104,6 +94,8 @@ object PreferencesLoader {
                 lang = Lang.FR
             }
             applyModification()
+        } else {
+            lang = Lang.fromString(l)
         }
         return lang
     }
@@ -122,7 +114,7 @@ object PreferencesLoader {
     }
 
     fun isFrenchLang(): Boolean {
-        return lang == Lang.FR;
+        return lang == Lang.FR
     }
 
     fun getActualLangString(): String {
@@ -146,14 +138,23 @@ object PreferencesLoader {
     enum class Lang (val string: String) {
         FR("FR"),
         ANG("ANG");
+
+        companion object {
+            fun fromString(l: String): Lang {
+                when (l) {
+                    "FR" ->return  FR
+                    "ANG" ->return  ANG
+                }
+                return ANG
+            }
+        }
     }
     //---------------------------------------------------------------------------------------------//
 
     //---------------------------------------Police------------------------------------------------//
 
 
-    private var actualFont : FONT = FONT.CURSIVE
-
+    private var actualFont : FONT = FONT.DEFAULT
 
     enum class FONT(val font :FontFamily){
         DEFAULT(FontFamily.Default),
@@ -257,7 +258,7 @@ object PreferencesLoader {
         } else {
             lang = Lang.ANG
         }
-        changeLang(Lang.FR)
+        changeLang(l)
 
         //Font size
         modifPoliceSize(15)
@@ -268,6 +269,14 @@ object PreferencesLoader {
         applyModification()
     }
 
+    fun getBoolean(s: String, b: Boolean): Boolean {
+        return sharedPreferences!!.getBoolean(s, b)
+    }
+
+    fun putBoolean(s: String, b: Boolean) {
+        edit?.putBoolean(s, b)
+        edit?.commit()
+    }
 
 
 }

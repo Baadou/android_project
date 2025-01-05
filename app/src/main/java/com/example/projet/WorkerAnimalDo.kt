@@ -19,6 +19,7 @@ import androidx.work.WorkerParameters
 import com.example.projet.database.AnimalDo
 import com.example.projet.database.RecurrenceType
 import com.example.projet.ui.theme.PersonalisedText
+import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -44,7 +45,7 @@ object ourWorkerManager{
     private lateinit var context: Context
 
     fun init(context: Context){
-        this.context = context
+        this.context = context.applicationContext
         createChannels()
     }
 
@@ -70,7 +71,7 @@ object ourWorkerManager{
         Log.d(WORKER_TAG, "Notification built")
         Log.d(WORKER_TAG, "notify")
         notificationManager.notify(id, notification)
-        return true;
+        return true
     }
 
     //Fonction a appler a chaque changement de context ou on aurait besoin de lancer une sous routine pour une notification
@@ -165,7 +166,7 @@ object ourWorkerManager{
             .build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             uniqueWorkName,
-            ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, req);
+            ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, req)
     }
 
     private fun scheduleDaily(notifTag: String, uniqueWorkName: String, data: Data, delay: Long) {
@@ -176,7 +177,7 @@ object ourWorkerManager{
             .build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
             uniqueWorkName,
-            ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, req);
+            ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, req)
     }
 
     fun buildDataFrom(
@@ -200,6 +201,19 @@ object ourWorkerManager{
         animalDoList?.forEach { animalDo ->
             suppressNotification(animalDo)
         }
+    }
+
+    suspend fun onFirstLaunch(model: AnimalViewModel) {
+        model.occupationOfAllAnimals.first().forEach {
+            animalDo ->
+            scheduleNotification(animalDo, buildDataFrom(
+                model.getAnimalNameFromId(animalDo.idAnimal),
+                model.getOccupationNameFromId(animalDo.idOccupation),
+                animalDo.recurrenceType.getChannelId(),
+                ("${animalDo.idOccupation}+${animalDo.idAnimal}+" +
+                        "${animalDo.recurrenceType.numberInt}").hashCode()))
+        }
+
     }
 }
 

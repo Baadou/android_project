@@ -46,6 +46,7 @@ import androidx.navigation.NavHostController
 import com.example.projet.database.AnimalDo
 import com.example.projet.database.Animals
 import com.example.projet.database.Occupation
+import com.example.projet.database.RecurrenceType
 import com.example.projet.database.Species
 import com.example.projet.database.getCurrentDay
 import com.example.projet.database.getCurrentMonth
@@ -242,11 +243,35 @@ fun IncomingOccupationScreen(model: AnimalViewModel = viewModel()) {
             trieOrdre
         })
 
+    val sortedAndMergedOccupationAnimals = mutableListOf<Pair<List<String>, AnimalDo>>()
+
+    var currentGroup = mutableListOf<String>() // Liste temporaire pour les noms
+    var currentRepresentative: AnimalDo? = null // Représentant actuel
+
+    for (animalDo in sortedAllOccupationAnimals) {
+        val animal = allAnimals.find { it.idAnimal == animalDo.idAnimal }
+        if (currentRepresentative == null ||
+            isSameGroup(currentRepresentative, animalDo)) {
+            currentGroup.add(animal?.nom ?: "")
+            if (currentRepresentative == null) currentRepresentative = animalDo
+        } else {
+            sortedAndMergedOccupationAnimals.add(Pair(currentGroup, currentRepresentative))
+            currentGroup = mutableListOf(animal?.nom ?: "")
+            currentRepresentative = animalDo
+        }
+    }
+
+    // Ajouter le dernier groupe restant
+    if (currentRepresentative != null) {
+        sortedAndMergedOccupationAnimals.add(Pair(currentGroup, currentRepresentative))
+    }
     LazyColumn{
-        itemsIndexed(sortedAllOccupationAnimals) { index, occs ->
-            val delay = getDelay(occs)
+        itemsIndexed(sortedAndMergedOccupationAnimals) { index, pair ->
+            val listNom = pair.first
+            val animalDo = pair.second
+            val delay = getDelay(animalDo)
             Column {
-                val animal = allAnimals.find { it.idAnimal == occs.idAnimal }
+                val occupation = allOccupation.find { it.idOccupation == animalDo.idOccupation }
                 Card(
                     onClick = {},
                     modifier = Modifier.padding(top = 5.dp, bottom =  5.dp, start = 15.dp, end = 15.dp)
@@ -259,15 +284,32 @@ fun IncomingOccupationScreen(model: AnimalViewModel = viewModel()) {
                             modifier = Modifier.weight(1f),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
+                            if (listNom.size == 1){
+                                Text(
+                                    text = (occupation?.name?: "") + " " +
+                                            PersonalisedText.getStringFromId(77) + " " +
+                                            (listNom[0]),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.padding(bottom = 10.dp, top = 5.dp),
+                                )
+                            } else {
+                                Text(
+                                    text = (occupation?.name?: "") + " " +
+                                            PersonalisedText.getStringFromId(77) + " : " ,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.padding(bottom = 10.dp, top = 5.dp),
+                                )
+                                listNom.forEach{
+                                        nom ->
+                                    Text(
+                                            text = nom,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    modifier = Modifier.padding(bottom = 4.dp, top = 2.dp),
+                                    )
+                                }
+                            }
                             Text(
-                                text = (allOccupation.find { it.idOccupation == occs.idOccupation }?.name
-                                    ?: "") + " " + PersonalisedText.getStringFromId(77) + " " + (animal?.nom
-                                    ?: ""),
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(bottom = 10.dp, top = 5.dp),
-                            )
-                            Text(
-                                text = occs.getStringToShow()+ " " +
+                                text = animalDo.getStringToShow()+ " " +
                                         PersonalisedText.getStringFromId(78)+ " ${delay}s",
                                 style = MaterialTheme.typography.bodySmall,
                                 modifier = Modifier.padding(bottom = 5.dp)
@@ -275,7 +317,7 @@ fun IncomingOccupationScreen(model: AnimalViewModel = viewModel()) {
                         }
                     }
                 }
-                if (index < sortedAllOccupationAnimals.size - 1) {
+                if (index < sortedAndMergedOccupationAnimals.size - 1) {
                     HorizontalDivider(
                         thickness = 1.dp,
                         modifier = Modifier.padding(40.dp, 0.dp, 40.dp, 0.dp,)
@@ -284,6 +326,13 @@ fun IncomingOccupationScreen(model: AnimalViewModel = viewModel()) {
             }
         }
     }
+}
+
+fun isSameGroup(animal1: AnimalDo, animal2: AnimalDo): Boolean {
+    return animal1.recurrenceType == animal2.recurrenceType &&
+            animal1.heure == animal2.heure &&
+            animal1.minute == animal2.minute &&
+            (animal1.recurrenceType != RecurrenceType.WEEKLY || animal1.days == animal2.days)
 }
 
 

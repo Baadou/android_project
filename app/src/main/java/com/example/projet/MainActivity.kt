@@ -1,5 +1,6 @@
 package com.example.projet
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -50,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -59,10 +61,15 @@ import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.WindowWidthSizeClass
 import com.example.projet.ui.theme.PersonalisedText
 import com.example.projet.ui.theme.ProjetTheme
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 
 const val MAIN_TAG = "MainAct"
 
 class MainActivity : ComponentActivity() {
+    @SuppressLint("CoroutineCreationDuringComposition")
+    @OptIn(DelicateCoroutinesApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -82,6 +89,14 @@ class MainActivity : ComponentActivity() {
                 content =
                 {
                     AppScreen(activity = this, orientation = resources.configuration.orientation)
+                    val isFirstLaunch = PreferencesLoader.getBoolean("isFirstLaunch", true)
+                    if (isFirstLaunch) {
+                        val model : AnimalViewModel = viewModel()
+                        GlobalScope.launch {
+                            ourWorkerManager.onFirstLaunch(model)
+                        }
+                        PreferencesLoader.putBoolean("isFirstLaunch", false)
+                    }
                 })
         }
     }
@@ -116,36 +131,37 @@ fun EcranPortrait(activity: Activity, context: Context) {
         topBar = {AppTopBar(activity, topBarTitle)},
         bottomBar= {AppBottomBar(navController)},
         snackbarHost = {SnackbarHost(snackbarHostState)} ) { innerPadding ->
-            NavHost(
-                navController = navController,
-                startDestination = "occupation",
-                modifier = Modifier.padding(innerPadding)
-            ){
-                composable("occupation") {
-                    topBarTitle.value = PersonalisedText.getStringFromId(0)
-                    IncomingOccupationScreen () }
-                composable("animal") {
-                    topBarTitle.value = PersonalisedText.getStringFromId(1)
-                    AnimalScreen(context = context) }
-                composable("add") {
-                    topBarTitle.value = PersonalisedText.getStringFromId(83)
-                    AddScreenPortrait (navController = navController) }
-                composable("listSpecies") {
-                    topBarTitle.value = PersonalisedText.getStringFromId(85)
-                    ListSpecies()
-                }
-                composable("listOccupation") {
-                    topBarTitle.value = PersonalisedText.getStringFromId(84)
-                    ListOccupation()
-                }
+        NavHost(
+            navController = navController,
+            startDestination = "occupation",
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable("occupation") {
+                topBarTitle.value = PersonalisedText.getStringFromId(0)
+                IncomingOccupationScreen()
+            }
+            composable("animal") {
+                topBarTitle.value = PersonalisedText.getStringFromId(1)
+                AnimalScreen(context = context)
+            }
+            composable("add") {
+                topBarTitle.value = PersonalisedText.getStringFromId(83)
+                AddScreenPortrait(navController = navController)
+            }
+            composable("listSpecies") {
+                topBarTitle.value = PersonalisedText.getStringFromId(85)
+                ListSpecies()
+            }
+            composable("listOccupation") {
+                topBarTitle.value = PersonalisedText.getStringFromId(84)
+                ListOccupation()
             }
         }
+    }
 }
 
 @Composable
-fun AppBottomBar(navController: NavHostController) =  NavigationBar (
-    //containerColor = MaterialTheme.colorScheme.surface
-) {
+fun AppBottomBar(navController: NavHostController) =  NavigationBar {
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
