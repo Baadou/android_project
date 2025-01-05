@@ -16,5 +16,5 @@ data class  Animals(
     var idAnimal : Int = 0,
     val idSpecies: Int = 0,
     val nom : String,
-   // val photo : String?
+    val image : String,
 )
