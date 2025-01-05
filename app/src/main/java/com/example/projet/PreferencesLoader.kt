@@ -258,7 +258,7 @@ object PreferencesLoader {
         } else {
             lang = Lang.ANG
         }
-        changeLang(l)
+        changeLang(Lang.fromString(l))
 
         //Font size
         modifPoliceSize(15)

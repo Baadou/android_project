@@ -299,26 +299,6 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    private fun remplirSpeciesDo(id: Int, occ: List<Int>,
-                                 cascadeAnimals: Boolean) {
-        viewModelScope.launch(Dispatchers.IO) {
-            for (i in occ.indices) {
-                val occupation = getOccupationFromId(occ[i]).first()
-                addSpeciesDo(idSpecies = id, idOccupation = occ[i],
-                    recurrenceType = occupation.recurrenceType,
-                    days = occupation.days,
-                    heure = occupation.heure,
-                    minute = occupation.minute,
-                    addToAnimalDo = cascadeAnimals)
-
-            }
-        }
-    }
-
-    fun getOccupationFromId(i: Int): Flow<Occupation> {
-        return dao.loadAnOccupation(i)
-    }
-
 
     fun modifSpecies(species: Species){
         viewModelScope.launch(Dispatchers.IO) {
@@ -368,20 +348,27 @@ class AnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    private fun modifAnimalDoS(occupation: SpeciesDo) {
+    private fun modifAnimalDoS(speciesDo: SpeciesDo) {
         viewModelScope.launch(Dispatchers.IO) {
-            occupationOfAllAnimals.first().forEach{
-                    occA ->
-                if (occA.idOccupation == occupation.idOccupation){
-                    modifAnimalDo(
-                        occA.idAnimal,
-                        occupation.idOccupation,
-                        occupation.heure,
-                        occupation.minute,
-                        occupation.recurrenceType,
-                        occupation.days ?: Days.NULL
-                    )
-                }
+            val animalOfSpecies =animals.first().filter { it.idSpecies == speciesDo.idSpecies }
+            val occupationAnimalDoOfSpecies = occupationOfAllAnimals.
+            first().filter { animalDos ->
+                val idAnimal = animalDos.idAnimal
+                animalOfSpecies.find {
+                    it.idSpecies == speciesDo.idSpecies && it.idAnimal == idAnimal} != null
+                        && animalDos.idOccupation == speciesDo.idOccupation
+            }
+
+            occupationAnimalDoOfSpecies.forEach { occA ->
+                modifAnimalDo(
+                    occA.idAnimal,
+                    speciesDo.idOccupation,
+                    speciesDo.heure,
+                    speciesDo.minute,
+                    speciesDo.recurrenceType,
+                    speciesDo.days ?: Days.NULL
+                )
+
             }
         }
     }
