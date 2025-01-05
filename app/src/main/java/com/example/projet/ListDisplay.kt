@@ -146,17 +146,14 @@ fun ListSpecies(model: AnimalViewModel = viewModel()) {
                     }
                     .padding(5.dp, 3.dp, 5.dp, 0.dp)
                 ) {
-                    Row (verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = spe.nom + " (${
-                                    if(spe.description!="") spe.description 
-                                    else PersonalisedText.getStringFromId(76)})",
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(start = 16.dp),
-                                style = PersonalisedText.getTextStyleTitle(),
-                                color = Color.Black
-                            )
+                    Row (verticalAlignment = Alignment.CenterVertically){
+                        Text(
+                            text = spe.nom,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(start = 10.dp),
+                            style = PersonalisedText.getTextStyleTitle(),
+                        )
                         IconButton(
                             onClick = {
                                 model.suppSpecies(spe)
@@ -164,10 +161,24 @@ fun ListSpecies(model: AnimalViewModel = viewModel()) {
                         ) {
                             Icon(
                                 Icons.Default.Delete,
-                                contentDescription = "Supprimer l'espèce",
+                                contentDescription = "Supprimer l'activité",
                                 tint = Color.Black
                             )
                         }
+                    }
+                    Row {
+                        Text(
+                            text =
+                            (if (spe.description != "") {
+                                spe.description
+                            } else {
+                                "(${PersonalisedText.getStringFromId(76)})"
+                            }).toString(),
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(start = 33.dp, bottom = 16.dp),
+                            style = PersonalisedText.getTextStyle(),
+                        )
                     }
                 }
             }
@@ -357,8 +368,12 @@ fun AnimalScreen(model: AnimalViewModel = viewModel(), context: Context) {
                             showForm = true
                             editForm = false
                             listOccPick.clear()
-                            listOccPick.addAll(occupationAnimalsList.filter { it.idAnimal == anis.idAnimal }.map { it.idOccupation })
-                        }.padding(5.dp, 3.dp, 5.dp, 0.dp)) {
+                            listOccPick.addAll(
+                                occupationAnimalsList
+                                    .filter { it.idAnimal == anis.idAnimal }
+                                    .map { it.idOccupation })
+                        }
+                        .padding(5.dp, 3.dp, 5.dp, 0.dp)) {
                     Row (verticalAlignment = Alignment.CenterVertically){
                         Text(
                             text = anis.nom,
@@ -457,7 +472,8 @@ fun ListOccupation(model: AnimalViewModel = viewModel()) {
                             pickOccupation = occs
                             showForm = true
                             editForm = false
-                        }.padding(5.dp, 3.dp, 5.dp, 0.dp)
+                        }
+                        .padding(5.dp, 3.dp, 5.dp, 0.dp)
                 ) {
                     Row (verticalAlignment = Alignment.CenterVertically){
                         Text(
