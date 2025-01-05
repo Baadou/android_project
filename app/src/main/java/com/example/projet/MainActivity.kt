@@ -1,6 +1,8 @@
 package com.example.projet
 
+import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
@@ -33,12 +35,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -48,10 +48,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -61,25 +61,42 @@ import androidx.window.core.layout.WindowSizeClass
 import androidx.window.core.layout.WindowWidthSizeClass
 import com.example.projet.ui.theme.PersonalisedText
 import com.example.projet.ui.theme.ProjetTheme
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 
 const val MAIN_TAG = "MainAct"
 
 class MainActivity : ComponentActivity() {
+    @SuppressLint("CoroutineCreationDuringComposition")
+    @OptIn(DelicateCoroutinesApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         //Creation of the notification channel if needed
-        //createChannel(this, CHANNEL_NOTIF_A, NAME_CHANNEL_A)
 
         //Init the preferenceLoader for the theme and differents user specific values
         PreferencesLoader.init(this)
         PersonalisedText.initArrays(resources)
+
+        //Create channels for notification
+        ourWorkerManager.init(this)
+        requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),0)
+
         setContent {
             ProjetTheme(
                 dynamicColor = false,
                 content =
                 {
                     AppScreen(activity = this, orientation = resources.configuration.orientation)
+                    val isFirstLaunch = PreferencesLoader.getBoolean("isFirstLaunch", true)
+                    if (isFirstLaunch) {
+                        val model : AnimalViewModel = viewModel()
+                        GlobalScope.launch {
+                            ourWorkerManager.onFirstLaunch(model)
+                        }
+                        PreferencesLoader.putBoolean("isFirstLaunch", false)
+                    }
                 })
         }
     }
@@ -95,16 +112,16 @@ fun AppScreen(
     CheckAjout(snackbarHostState = snackbarHostState)
     if (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.COMPACT || orientation == Configuration.ORIENTATION_PORTRAIT) {
         Log.d(MAIN_TAG, "Loading in portrait mod")
-        EcranPortrait(activity)
+        EcranPortrait(activity, LocalContext.current )
     } else {
         Log.d(MAIN_TAG, "Loading in paysage mod")
-        MonEcranPaysage(activity)
+        MonEcranPaysage(activity, LocalContext.current )
     }
 }
 
 
 @Composable
-fun EcranPortrait(activity: Activity) {
+fun EcranPortrait(activity: Activity, context: Context) {
     val snackbarHostState = remember { SnackbarHostState() }
     val navController = rememberNavController()
     val topBarTitle = remember { mutableStateOf("") }
@@ -114,36 +131,37 @@ fun EcranPortrait(activity: Activity) {
         topBar = {AppTopBar(activity, topBarTitle)},
         bottomBar= {AppBottomBar(navController)},
         snackbarHost = {SnackbarHost(snackbarHostState)} ) { innerPadding ->
-            NavHost(
-                navController = navController,
-                startDestination = "occupation",
-                modifier = Modifier.padding(innerPadding)
-            ){
-                composable("occupation") {
-                    topBarTitle.value = PersonalisedText.getStringFromId(0)
-                    IncomingOccupationScreen () }
-                composable("animal") {
-                    topBarTitle.value = PersonalisedText.getStringFromId(1)
-                    AnimalScreen() }
-                composable("add") {
-                    topBarTitle.value = "Que souhaitez vous ajouter ?"
-                    //topBarTitle.value = PersonalisedText.getStringFromId(2)
-                    AddScreenPortrait (navController = navController) }
-                composable("listSpecies") {
-                    topBarTitle.value = "Les espèces"
-                    ListSpecies()
-                }
-                composable("listOccupation") {
-                    topBarTitle.value = "Les activités"
-                    ListOccupation()
-                }
+        NavHost(
+            navController = navController,
+            startDestination = "occupation",
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable("occupation") {
+                topBarTitle.value = PersonalisedText.getStringFromId(0)
+                IncomingOccupationScreen()
+            }
+            composable("animal") {
+                topBarTitle.value = PersonalisedText.getStringFromId(1)
+                AnimalScreen(context = context)
+            }
+            composable("add") {
+                topBarTitle.value = PersonalisedText.getStringFromId(83)
+                AddScreenPortrait(navController = navController)
+            }
+            composable("listSpecies") {
+                topBarTitle.value = PersonalisedText.getStringFromId(85)
+                ListSpecies()
+            }
+            composable("listOccupation") {
+                topBarTitle.value = PersonalisedText.getStringFromId(84)
+                ListOccupation()
             }
         }
+    }
 }
 
 @Composable
-fun AppBottomBar(navController: NavHostController) =  NavigationBar (
-    containerColor = MaterialTheme.colorScheme.surface) {
+fun AppBottomBar(navController: NavHostController) =  NavigationBar {
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
@@ -151,30 +169,18 @@ fun AppBottomBar(navController: NavHostController) =  NavigationBar (
     NavigationBarItem(selected = currentRoute == "animal",
         onClick = { navController.navigate("animal") { popUpTo("occupation") } },
         icon = { Icon(Icons.Filled.Pets, "animals") },
-        colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = MaterialTheme.colorScheme.primary,
-            unselectedIconColor = MaterialTheme.colorScheme.primary,
-            indicatorColor = MaterialTheme.colorScheme.onSurface
-        ))
+        )
     NavigationBarItem(selected = currentRoute == "occupation",
         onClick = { navController.navigate("occupation") {
             launchSingleTop = true
             popUpTo("occupation")
         }},
         icon = { Icon(Icons.Filled.SportsBaseball, "occupation") },
-        colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = MaterialTheme.colorScheme.primary,
-            unselectedIconColor = MaterialTheme.colorScheme.primary,
-            indicatorColor = MaterialTheme.colorScheme.onSurface
-        ))
+        )
     NavigationBarItem(selected = currentRoute == "add",
         onClick = { navController.navigate("add") { popUpTo("occupation") } },
         icon = { Icon(Icons.Filled.AddCircle, "add") },
-        colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = MaterialTheme.colorScheme.primary,
-            unselectedIconColor = MaterialTheme.colorScheme.primary,
-            indicatorColor = MaterialTheme.colorScheme.onSurface
-        ))
+        )
 }
 
 @Composable
@@ -189,10 +195,6 @@ fun AppTopBar(activity: Activity, topBarTitle: MutableState<String>) {
         }
     }
     CenterAlignedTopAppBar(
-        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            titleContentColor = MaterialTheme.colorScheme.primary,
-        ),
         title = {
             Text(
                 topBarTitle.value,
@@ -208,8 +210,7 @@ fun AppTopBar(activity: Activity, topBarTitle: MutableState<String>) {
             }) {
                 Icon(
                     imageVector = Icons.Filled.Settings,
-                    contentDescription = "Localized description",
-                    tint = MaterialTheme.colorScheme.primary
+                    contentDescription = "Localized description"
                 )
             }
         }
@@ -218,7 +219,7 @@ fun AppTopBar(activity: Activity, topBarTitle: MutableState<String>) {
 
 
 @Composable
-fun MonEcranPaysage(activity: Activity) {
+fun MonEcranPaysage(activity: Activity, context: Context) {
     val snackbarHostState = remember { SnackbarHostState() }
     val navController = rememberNavController()
     val topBarTitle = remember { mutableStateOf(PersonalisedText.getStringFromId(13)) }
@@ -240,7 +241,7 @@ fun MonEcranPaysage(activity: Activity) {
             }
             composable("animal") {
                 topBarTitle.value = PersonalisedText.getStringFromId(1)
-                AnimalScreen()
+                AnimalScreen(context = context)
             }
             composable("listSpecies") {
                 topBarTitle.value = "Les espèces"
@@ -267,12 +268,12 @@ fun MonEcranPaysage(activity: Activity) {
                             .align(Alignment.BottomEnd)
                             .offset(x = (-80).dp, y = (-80).dp),
                         shape = CircleShape,
-                        containerColor = Color(0xff5906A5)
+                        //containerColor = Color(0xff5906A5)
                     ) {
                         Icon(
                             Icons.Filled.Pets,
                             contentDescription = "Ajout d'animal",
-                            tint = Color.White
+                          //  tint = Color.White
                         )
                     }
                     FloatingActionButton(
@@ -284,12 +285,12 @@ fun MonEcranPaysage(activity: Activity) {
                             .align(Alignment.BottomEnd)
                             .offset(x = (0).dp, y = (-100).dp),
                         shape = CircleShape,
-                        containerColor = Color(0xffb3e5fc)
+                        //containerColor = Color(0xffb3e5fc)
                     ) {
                         Icon(
                             Icons.Filled.SportsBasketball,
                             contentDescription = "Ajout d'activities",
-                            tint = Color.White
+                            //tint = Color.White
                         )
                     }
                     FloatingActionButton(
@@ -301,16 +302,16 @@ fun MonEcranPaysage(activity: Activity) {
                             .align(Alignment.BottomEnd)
                             .offset(x = (-100).dp, y = (0).dp),
                         shape = CircleShape,
-                        containerColor = Color(0xffc8e6c9)
+                        //containerColor = Color(0xffc8e6c9)
                     ) {
                         Icon(
                             Icons.TwoTone.AddCircle,
                             contentDescription = "Ajout d'espece",
-                            tint = Color.White
+                            //tint = Color.White
                         )
                     }
                     Text(
-                        text = "Ajouter",
+                        text = PersonalisedText.getStringFromId(2),
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 4.dp)
                     )
@@ -321,12 +322,12 @@ fun MonEcranPaysage(activity: Activity) {
                         .align(Alignment.BottomEnd)
                         .size(56.dp),
                     shape = CircleShape,
-                    containerColor = Color(0xff5906A5)
+                    //containerColor = Color(0xff5906A5)
                 ) {
                     Icon(
                         imageVector = if (buttonClicked) Icons.Filled.Close else Icons.Filled.Add,
                         contentDescription = "Add Activity",
-                        tint = Color.White
+                        //tint = Color.White
                     )
                 }
             }

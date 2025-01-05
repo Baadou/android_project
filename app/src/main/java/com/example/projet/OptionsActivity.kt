@@ -2,7 +2,6 @@ package com.example.projet
 
 import android.app.Activity
 import android.app.Activity.RESULT_OK
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -25,21 +24,17 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BakeryDining
 import androidx.compose.material.icons.filled.Brightness2
 import androidx.compose.material.icons.filled.Brightness6
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.EmojiFoodBeverage
 import androidx.compose.material.icons.filled.FontDownload
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.Scaffold
@@ -64,8 +59,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.projet.ui.theme.PersonalisedText
 import com.example.projet.ui.theme.ProjetTheme
-
-//TODO select de theme colors
 
 var OPTION_ACT_TAG = "OptionAct"
 
@@ -101,8 +94,7 @@ class OptionsActivity : ComponentActivity() {
                                 it, changesRecreationTemp  = {
                                     activity.recreate()
                                     activity.setResult(RESULT_OK, intent)
-                                },
-                                context = context)
+                                })
                             })
                         }
                 }
@@ -140,8 +132,6 @@ fun AddOptionTheme(changesRecreationTemp: () -> Unit) {
         text = { Text(text = PersonalisedText.getStringFromId(4),
             style = PersonalisedText.getTextStyle()) },
         modifier = Modifier.fillMaxSize().height(60.dp).padding(5.dp),
-        containerColor = colorScheme.tertiary,
-        contentColor = colorScheme.onSurface
     )
 }
 
@@ -197,7 +187,7 @@ fun AddOptionLang(changesRecreationTemp: () -> Unit) {
                 readOnly = true,
                 modifier = Modifier.fillMaxSize().menuAnchor(MenuAnchorType.PrimaryEditable, true),
                 leadingIcon = {Icon(Icons.Filled.Language,contentDescription = null)},
-                textStyle = PersonalisedText.getTextStyleUnderText(colorScheme),
+                textStyle = PersonalisedText.getTextStyleUnderText(),
 
             )
             ExposedDropdownMenu(
@@ -210,7 +200,7 @@ fun AddOptionLang(changesRecreationTemp: () -> Unit) {
                     text = {
                         Text(text = PersonalisedText.getStringFromId(7),
                             style = PersonalisedText.getTextStyle(),
-                            color = colorScheme.tertiary) },
+                           ) },
                     onClick = {
                         PreferencesLoader.changeLangToFrancais()
                         changesRecreationTemp()
@@ -221,7 +211,7 @@ fun AddOptionLang(changesRecreationTemp: () -> Unit) {
                     text = {
                         Text(text = PersonalisedText.getStringFromId(8),
                             style = PersonalisedText.getTextStyle(),
-                            color = colorScheme.tertiary)},
+                            )},
                     onClick = {
                         PreferencesLoader.changeLangToEnglish()
                         changesRecreationTemp()
@@ -244,7 +234,6 @@ fun AddOptionFont(changesRecreationTemp: () -> Unit) {
             expanded = expanded,
             onExpandedChange = { expanded = !expanded }
         ) {
-
             TextField(
                 value = PreferencesLoader.getActualFont().toString().removePrefix("FontFamily."),
                 onValueChange = { },
@@ -254,7 +243,7 @@ fun AddOptionFont(changesRecreationTemp: () -> Unit) {
                 readOnly = true,
                 modifier = Modifier.fillMaxSize().menuAnchor(MenuAnchorType.PrimaryEditable, true),
                 leadingIcon = {Icon(Icons.Filled.FontDownload,contentDescription = null)},
-                textStyle = PersonalisedText.getTextStyleUnderText(colorScheme)
+                textStyle = PersonalisedText.getTextStyleUnderText()
             )
             ExposedDropdownMenu(
                 expanded = expanded,
@@ -270,8 +259,7 @@ fun AddOptionFont(changesRecreationTemp: () -> Unit) {
                                         + ": " +
                                         PersonalisedText.getStringFromId(10),
                                 style = PersonalisedText.getTextStyle(),
-                                fontFamily = font.font,
-                                color = colorScheme.tertiary) },
+                                fontFamily = font.font,) },
                         onClick = {
                             if(PreferencesLoader.changeFont(font)){
                                 changesRecreationTemp()
@@ -294,9 +282,6 @@ fun MediumTopAppBar(
     scrollBehavior: TopAppBarScrollBehavior
 ) {
     MediumTopAppBar(
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = colorScheme.surface,
-            titleContentColor = colorScheme.primary,),
         title = {
             Text(
                 text = PersonalisedText.getStringFromId(5),
@@ -313,8 +298,6 @@ fun MediumTopAppBar(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Back to home page",
-                    tint = colorScheme.primary
-
                 )
             }
         },
@@ -344,8 +327,6 @@ private fun BottomResetButton(changesRecreationTemp: () -> Unit) {
                 )
             },
             modifier = Modifier.height(42.dp).padding(5.dp),
-            containerColor = colorScheme.tertiary,
-            contentColor = colorScheme.onSurface
         )
     }
 }
@@ -353,8 +334,7 @@ private fun BottomResetButton(changesRecreationTemp: () -> Unit) {
 @Composable
 fun AddOptions(
     i: Int,
-    changesRecreationTemp: () -> Unit,
-    context: Context
+    changesRecreationTemp: () -> Unit
 ){
     if (i == 0) {
         AddOptionTheme(changesRecreationTemp)

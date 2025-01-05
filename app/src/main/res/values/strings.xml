@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">projet</string>
+    <string name="app_name">AniReminder</string>
     <string name="user_theme">LIGHT</string>
     <string name="user_theme_default">LIGHT</string>
     <string name="title_activity_settings">OptionsActivity</string>

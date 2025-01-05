@@ -11,23 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import com.example.projet.PreferencesLoader
 
-private val DarkColorScheme = darkColorScheme(
-    primary = darkPrimary,
-    secondary = darkSecondary,
-    tertiary = darkThird,
-    surface = darkSurface,
-    background = darkBackground,
-    onSurface = darkOnSurface
-)
+private val DarkColorScheme = darkColorScheme()
 
-private val LightColorScheme = lightColorScheme(
-    primary = lightPrimary,
-    secondary = lightSecondary,
-    tertiary = lightTertiary,
-    surface = lightSurface,
-    background = lightBackground,
-    onSurface = lightOnSurface
-)
+private val LightColorScheme = lightColorScheme()
 
 const val THEME_TAG = "Theme"
 

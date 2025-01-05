@@ -21,10 +21,10 @@ interface Dao {
     @Delete
     suspend fun deleteSpecies(species: Species)
 
-    @Query("Select * from Species")
+    @Query("SELECT * FROM Species")
     fun loadAllSpecies(): Flow<List<Species>>
 
-    @Query("Select * from Species where idSpecies = :idSpe")
+    @Query("SELECT * FROM Species WHERE idSpecies = :idSpe")
     fun loadASpecies(idSpe: Int): Flow<List<Species>>
 
     //Animals
@@ -37,11 +37,11 @@ interface Dao {
     @Delete
     suspend fun deleteAnimals(animals: Animals)
 
-    @Query("Select * from Animals")
+    @Query("SELECT * FROM Animals")
     fun loadAllAnimals(): Flow<List<Animals>>
 
-    @Query("Select * from Animals where idAnimal = :idAni")
-    fun loadAnAnimal(idAni: Int): Flow<List<Animals>>
+    @Query("SELECT * FROM Animals WHERE idAnimal = :idAni")
+    fun loadAnAnimal(idAni: Int): Flow<Animals>
 
     //AnimalsDo
     @Insert
@@ -53,15 +53,34 @@ interface Dao {
     @Delete
     suspend fun deleteAnimalDo(animalDo: AnimalDo)
 
-    @Query("delete from AnimalDo where idAnimal = :idAnimal and idOccupation = :idOccupation")
+    @Query("DELETE FROM AnimalDo WHERE idAnimal = :idAnimal AND idOccupation = :idOccupation")
     suspend fun deleteAnimalDoById(idAnimal: Int, idOccupation: Int)
 
-    @Query("Select * from AnimalDo where idAnimal = :idAni")
+    @Query("SELECT * FROM AnimalDo WHERE idAnimal = :idAni")
     fun loadOccupationsOfAnAnimal(idAni: Int) : Flow<List<AnimalDo>>
 
-    @Query("Select * from AnimalDo")
+    @Query("SELECT * FROM AnimalDo WHERE idAnimal IN (SELECT idAnimal FROM Animals WHERE idSpecies = :idSpecies)")
+    fun loadAnimalDoFromASpecies(idSpecies: Int) : Flow<List<AnimalDo>>
+
+    @Query("SELECT * FROM AnimalDo WHERE idAnimal = :idAni AND idOccupation =:idOccupation")
+    fun loadOccupationsOfAnAnimal(idAni: Int, idOccupation: Int) : Flow<AnimalDo>
+
+    @Query("SELECT * FROM AnimalDo WHERE idOccupation = :idOccupation")
+    fun loadAnimalDoOfOneOccupation (idOccupation: Int) : Flow<List<AnimalDo>>
+
+    @Query("SELECT * FROM AnimalDo")
     fun loadAllOccupationsOfAllAnimal() : Flow<List<AnimalDo>>
 
+    @Query("SELECT * FROM AnimalDo " +
+            //celle des jour (trier plus tard)
+            "WHERE recurrenceType = 'DAILY'" +
+            //Celle semaine aujourdhui (filtrer par lheure apres)
+            "OR (recurrenceType = 'WEEKLY' AND days = :toDay) "+
+            //Celle semaine demain(filtrer par lheure apres)
+            "OR (recurrenceType = 'WEEKLY' AND days = :tomorrow) "+
+            //unique a aujourdhui
+            "OR (recurrenceType = 'UNIQUE' AND (dayNum = :dayNum OR dayNum = :dayNum+1) AND monthNum = :month AND yearNum = :year)")
+    fun loadAnimalDoForTodayAndTomorrow(toDay: String,tomorrow: String, month: Int , year: Int, dayNum : Int ): Flow<List<AnimalDo>>
 
     //Occupation
     @Insert
@@ -76,8 +95,8 @@ interface Dao {
     @Query("SELECT * FROM Occupation")
     fun loadAllOccupation() : Flow<List<Occupation>>
 
-    @Query("Select * from Occupation where idOccupation = :idAct")
-    fun loadAnOccupation(idAct:Int):Flow<List<Occupation>>
+    @Query("SELECT * FROM Occupation WHERE idOccupation = :idAct")
+    fun loadAnOccupation(idAct:Int):Flow<Occupation>
 
 
     //SpeciesDo
@@ -90,13 +109,13 @@ interface Dao {
     @Delete
     suspend fun deleteSpeciesDo(speciesDo: SpeciesDo)
 
-    @Query("Select * from SpeciesDo where idSpecies = :idSpe")
+    @Query("SELECT * FROM SpeciesDo WHERE idSpecies = :idSpe")
     fun loadOccupationsOfASpecies(idSpe: Int) : Flow<List<SpeciesDo>>
 
-    @Query("Select * from SpeciesDo")
+    @Query("SELECT * FROM SpeciesDo")
     fun loadAllOccupationsOfAllSpecies() : Flow<List<SpeciesDo>>
 
-    @Query("delete from SpeciesDo where idSpecies = :idSpecies and idOccupation = :idOccupation")
+    @Query("DELETE FROM SpeciesDo WHERE idSpecies = :idSpecies AND idOccupation = :idOccupation")
     suspend fun deleteSpeciesDoById(idSpecies: Int, idOccupation: Int)
 
 }

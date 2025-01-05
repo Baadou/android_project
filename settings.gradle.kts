@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "projet"
+rootProject.name = "AniReminder"
 include(":app")
  

@@ -20,23 +20,23 @@
         <item>Occupations à venir</item>
         <item>Vos animaux</item>
         <item>Ajouter</item>
-        <item>Taille du text</item>
-        <item>Theme</item>
+        <item>Taille du texte</item>
+        <item>Thème</item>
         <item>Paramètres</item>
         <item>Langue</item>
-        <item>Francais</item>
+        <item>Français</item>
         <item>Anglais</item>
         <item>Police</item>
         <item>Exemple pour la police</item>
-        <item>Ajouter une activité</item>
-        <item>Ajouter une espece</item>
+        <item>Activité</item>
+        <item>Espèce</item>
         <item>Accueil</item>
         <item>Annuler</item>
         <item>Valider</item>
-        <item>Choisir une espece</item>
-        <item>Espece</item>
-        <item>Modifier les activités</item>
+        <item>Choisir une espèce</item>
         <item>Espèce</item>
+        <item>Modifier les activités</item>
+        <item>Espèces</item>
         <item>Activités</item>
         <item>Ajouter des activités</item>
         <item>Ajouter un animal</item>
@@ -45,62 +45,152 @@
         <item>Nom de l\'activité</item>
         <item>Modifier un animal</item>
         <item>Détails de l\'animal</item>
-        <item>Ce nom existe deja</item>
+        <item>Ce nom existe déjà</item>
         <item>Description</item>
         <item>Pas de description</item>
         <item>Valider</item>
         <item>Sauvegarder</item>
-        <item>Modifier les Activités</item>
+        <item>Modifier les activités</item>
         <item>Activité inconnue</item>
         <item>Rappel</item>
-        <item>Description de l\'activié</item>
-        <item>Nom de l\'espece</item>
-        <item>Description de l\'espece</item>
-        <item>Modifier une espèce</item>
+        <item>Description de l\'activité</item>
+        <item>Nom de l\'espèce</item>
+        <item>Description de l\'espèce</item>
+        <item>Espèce</item>
         <item>Réglages par défaut</item>
+        <item>Aucune activité programmée</item>
+        <item>Modifier horaire d\'activité</item>
+        <item>H</item>
+        <item>m</item>
+        <item>Sélectionner un jour de la semaine</item>
+        <item>Annuler</item>
+        <item>Sélectionner l\'heure</item>
+        <item>Confirmer</item>
+        <item>Retour</item>
+        <item>Occupation unitaire</item>
+        <item>Occupation quotidienne</item>
+        <item>Occupation hebdomadaire</item>
+        <item>vous attend</item>
+        <item>Rappel pour : </item>
+        <item>uniquement le</item>
+        <item>tous les</item>
+        <item>tous les jours</item>
+        <item>à</item>
+        <item>lundi</item>
+        <item>mardi</item>
+        <item>mercredi</item>
+        <item>jeudi</item>
+        <item>vendredi</item>
+        <item>samedi</item>
+        <item>dimanche</item>
+        <item>Récurrence</item>
+        <item>Modifier une activité</item>
+        <item>Périodicité</item>
+        <item>Modifier les activités des animaux</item>
+        <item>Modifier les activités pour les espèces</item>
+        <item>Choisir une périodicité</item>
+        <item>Espèce</item>
+        <item>Aucune espèce ne fait ça</item>
+        <item>Quelle espèce fait cette activité : </item>
+        <item>Sélection du jour</item>
+        <item>Sans description</item>
+        <item>prévue pour</item>
+        <item>dans</item>
+        <item>Erreur lors de l\'insertion</item>
+        <item>Insertion OK</item>
+        <item>Modification OK</item>
+        <item>Suppression OK</item>
+        <item>Gérer les activités et les espèces</item>
+        <item>Les activités</item>
+        <item>Les espèces</item>
     </string-array>
     <string-array name="eng">
-        <item>Next activities</item>
+        <item>Upcoming activities</item>
         <item>Your pets</item>
         <item>Add</item>
         <item>Text size</item>
         <item>Theme</item>
-        <item>Parameters</item>
+        <item>Settings</item>
         <item>Language</item>
         <item>French</item>
         <item>English</item>
         <item>Font</item>
         <item>Sample for the font</item>
-        <item>Add a new activity</item>
-        <item>Add a species</item>
+        <item>Activities</item>
+        <item>Species</item>
         <item>Home</item>
         <item>Cancel</item>
-        <item>Validate</item>
+        <item>Confirm</item>
         <item>Choose a species</item>
         <item>Species</item>
-        <item>Modify an activity</item>
-        <item>Specie</item>
+        <item>Edit an activity</item>
+        <item>Species</item>
         <item>Activities</item>
         <item>Add activities</item>
-        <item>Add an new pet</item>
-        <item>Name of the pet</item>
+        <item>Add a new pet</item>
+        <item>Pet\'s name</item>
         <item>Name</item>
-        <item>Name of the activity</item>
-        <item>Modify a pet</item>
+        <item>Activity name</item>
+        <item>Edit a pet</item>
         <item>Pet details</item>
         <item>This name is already taken</item>
         <item>Description</item>
-        <item>No available description</item>
-        <item>Validate</item>
+        <item>No description available</item>
+        <item>Confirm</item>
         <item>Save</item>
-        <item>Modify activities</item>
+        <item>Edit activities</item>
         <item>Unknown activity</item>
         <item>Reminder</item>
         <item>Activity description</item>
         <item>Species name</item>
         <item>Species description</item>
-        <item>Modify a species</item>
-        <item>Reset parameters</item>
+        <item>Species</item>
+        <item>Reset to default settings</item>
+        <item>No scheduled activities</item>
+        <item>Edit notification schedule</item>
+        <item>H</item>
+        <item>m</item>
+        <item>Select a day of the week</item>
+        <item>Cancel</item>
+        <item>Select time</item>
+        <item>OK</item>
+        <item>Back</item>
+        <item>Single activity</item>
+        <item>Daily activity</item>
+        <item>Weekly activity</item>
+        <item>is waiting for you</item>
+        <item>Reminder for: </item>
+        <item>only on</item>
+        <item>every week on</item>
+        <item>every day</item>
+        <item>at</item>
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
+        <item>Recurrence</item>
+        <item>Edit the activity</item>
+        <item>Periodicity</item>
+        <item>Edit existing activities for pets</item>
+        <item>Edit activities for species</item>
+        <item>Choose a recurrence</item>
+        <item>Species</item>
+        <item>No species does this</item>
+        <item>Which species does this: </item>
+        <item>Select a day</item>
+        <item>No description</item>
+        <item>Scheduled for</item>
+        <item>in</item>
+        <item>Error during insertion</item>
+        <item>Insertion successful</item>
+        <item>Modification successful</item>
+        <item>Deletion successful</item>
+        <item>Manage activities and species</item>
+        <item>Activities</item>
+        <item>Species</item>
     </string-array>
 
     <string-array name="animalsName">

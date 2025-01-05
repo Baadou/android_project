@@ -9,6 +9,10 @@ data class  Occupation(
     @PrimaryKey(autoGenerate = true)
     var idOccupation: Int = 0,
     val name : String,
+    var recurrenceType: RecurrenceType = RecurrenceType.DAILY,
     val description : String ?,
+    val days: Days? = null,
+    val heure: Int = 12,
+    val minute: Int = 12
    // val photo : String?
 )
