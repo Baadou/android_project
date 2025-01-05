@@ -118,13 +118,13 @@ data class  AnimalDo(
         var delay = ChronoUnit.SECONDS.between(now, target)
         if (isDaily && delay < 0 ) delay += 86400
         if (!isDaily && delay < 0 ) delay += 604800
-        Log.d(
+        /*Log.d(
             "AnimalDo", "Delay calculated from " +
                     "${now.dayOfMonth}/${now.monthValue}/${now.year} " +
                     "${now.hour}h${now.minute}m${now.second}s to "
                     +"${target.dayOfMonth}/${target.monthValue}/${target.year} " +
                     "${target.hour}h${target.minute}m${target.second}s we get  ${delay}s "
-        )
+        )*/
         return target
     }
 }

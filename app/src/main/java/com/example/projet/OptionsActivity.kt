@@ -35,7 +35,6 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.Scaffold
@@ -133,8 +132,6 @@ fun AddOptionTheme(changesRecreationTemp: () -> Unit) {
         text = { Text(text = PersonalisedText.getStringFromId(4),
             style = PersonalisedText.getTextStyle()) },
         modifier = Modifier.fillMaxSize().height(60.dp).padding(5.dp),
-        containerColor = colorScheme.tertiary,
-        contentColor = colorScheme.onSurface
     )
 }
 
@@ -190,7 +187,7 @@ fun AddOptionLang(changesRecreationTemp: () -> Unit) {
                 readOnly = true,
                 modifier = Modifier.fillMaxSize().menuAnchor(MenuAnchorType.PrimaryEditable, true),
                 leadingIcon = {Icon(Icons.Filled.Language,contentDescription = null)},
-                textStyle = PersonalisedText.getTextStyleUnderText(colorScheme),
+                textStyle = PersonalisedText.getTextStyleUnderText(),
 
             )
             ExposedDropdownMenu(
@@ -203,7 +200,7 @@ fun AddOptionLang(changesRecreationTemp: () -> Unit) {
                     text = {
                         Text(text = PersonalisedText.getStringFromId(7),
                             style = PersonalisedText.getTextStyle(),
-                            color = colorScheme.tertiary) },
+                           ) },
                     onClick = {
                         PreferencesLoader.changeLangToFrancais()
                         changesRecreationTemp()
@@ -214,7 +211,7 @@ fun AddOptionLang(changesRecreationTemp: () -> Unit) {
                     text = {
                         Text(text = PersonalisedText.getStringFromId(8),
                             style = PersonalisedText.getTextStyle(),
-                            color = colorScheme.tertiary)},
+                            )},
                     onClick = {
                         PreferencesLoader.changeLangToEnglish()
                         changesRecreationTemp()
@@ -246,7 +243,7 @@ fun AddOptionFont(changesRecreationTemp: () -> Unit) {
                 readOnly = true,
                 modifier = Modifier.fillMaxSize().menuAnchor(MenuAnchorType.PrimaryEditable, true),
                 leadingIcon = {Icon(Icons.Filled.FontDownload,contentDescription = null)},
-                textStyle = PersonalisedText.getTextStyleUnderText(colorScheme)
+                textStyle = PersonalisedText.getTextStyleUnderText()
             )
             ExposedDropdownMenu(
                 expanded = expanded,
@@ -262,8 +259,7 @@ fun AddOptionFont(changesRecreationTemp: () -> Unit) {
                                         + ": " +
                                         PersonalisedText.getStringFromId(10),
                                 style = PersonalisedText.getTextStyle(),
-                                fontFamily = font.font,
-                                color = colorScheme.tertiary) },
+                                fontFamily = font.font,) },
                         onClick = {
                             if(PreferencesLoader.changeFont(font)){
                                 changesRecreationTemp()
@@ -286,9 +282,6 @@ fun MediumTopAppBar(
     scrollBehavior: TopAppBarScrollBehavior
 ) {
     MediumTopAppBar(
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = colorScheme.surface,
-            titleContentColor = colorScheme.primary,),
         title = {
             Text(
                 text = PersonalisedText.getStringFromId(5),
@@ -305,8 +298,6 @@ fun MediumTopAppBar(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Back to home page",
-                    tint = colorScheme.primary
-
                 )
             }
         },
@@ -336,8 +327,6 @@ private fun BottomResetButton(changesRecreationTemp: () -> Unit) {
                 )
             },
             modifier = Modifier.height(42.dp).padding(5.dp),
-            containerColor = colorScheme.tertiary,
-            contentColor = colorScheme.onSurface
         )
     }
 }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,22 +19,16 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Event
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -51,7 +46,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -68,42 +62,108 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FormOcc(title: String,
-            labelText : String,
-            descriptionText: String,
-            edit : Boolean,
-            modif: Boolean,
-            occupation: Occupation?,
-            model: AnimalViewModel = viewModel(),
-            onDismissRequest: () -> Unit,
-            onEditClick: () -> Unit = {},
-            out: () -> Unit
+fun FormOcc(
+    title: String,
+    labelText: String,
+    descriptionText: String,
+    edit: Boolean,
+    modif: Boolean,
+    occupation: Occupation?,
+    model: AnimalViewModel = viewModel(),
+    onDismissRequest: () -> Unit,
+    onEditClick: () -> Unit = {},
+    out: () -> Unit
 ) {
     var nom by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
+    var heure by remember { mutableStateOf(0) }
+    var minute by remember { mutableStateOf(0) }
+    var days by remember { mutableStateOf(Days.NULL) }
+    var recurrenceType by remember { mutableStateOf(RecurrenceType.UNKNOWN) }
     val isFormValid = nom.isNotBlank()
     LaunchedEffect(Unit) {
         if (modif) {
             nom = occupation?.name ?: ""
             description = occupation?.description ?: ""
+            heure = occupation?.heure ?: -1
+            minute = occupation?.minute ?: -1
+            days = occupation?.days ?: Days.NULL
+            recurrenceType = occupation?.recurrenceType ?: RecurrenceType.UNKNOWN
         }
     }
+
+    val currentTime = Calendar.getInstance()
+    val timePickerState = rememberTimePickerState(
+        initialHour = currentTime.get(Calendar.HOUR_OF_DAY),
+        initialMinute = currentTime.get(Calendar.MINUTE),
+        is24Hour = true,
+    )
+
+    val listSpeciesOfOccupation = model.occupationsSpecies.collectAsState(initial = emptyList()).value.
+    filter {
+        it.idOccupation == (occupation?.idOccupation ?: -1)
+    }
+    val listSpecies = model.species.collectAsState(initial = emptyList()).value
+    val listToAdd = remember { mutableStateListOf<Int>()}
+    val listToRemove = remember { mutableStateListOf<Int>()}
+    val listIdOccInBD = remember { mutableStateListOf<Int>() }
+    var isRecTypeSelected by remember { mutableStateOf(false) }
+    var choixType by remember { mutableStateOf(false) }
+    var doModifCascadeSpecies by remember { mutableStateOf(false) }
+    var doModifCascadeAnimal by remember { mutableStateOf(false) }
+
+
+    listSpeciesOfOccupation.forEach{
+        occ ->
+        if(!listIdOccInBD.contains(occ.idSpecies)){
+            listIdOccInBD.add(occ.idSpecies)
+        }
+    }
+
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
             if (edit) {
                 Button(
+                    enabled = (isRecTypeSelected && isFormValid) || edit,
                     onClick = {
+                        val selHour = timePickerState.hour
+                        val selMinute = timePickerState.minute
+                        heure = selHour
+                        minute = selMinute
                         if (modif) {
-                            val occModif = occupation!!.copy(name = nom, description = description)
-                            model.modifOccupation(occModif)
+                            val occModif =
+                                occupation!!.copy(
+                                    name = nom, description = description,
+                                    heure = heure, minute = minute,
+                                    recurrenceType = recurrenceType, days = days)
+                            model.modifOccupation(occModif, doModifCascadeSpecies, doModifCascadeAnimal)
+                            listToRemove.forEach { id ->
+                                model.suppSpeciesDo(
+                                    id,
+                                    occupation.idOccupation
+                                )
+                            }
+                            listToAdd.forEach { id ->
+                                model.addSpeciesDo(
+                                    id, occupation.idOccupation,
+                                    heure, minute, recurrenceType, days,
+                                    doModifCascadeAnimal
+                                )
+
+                            }
                         } else {
-                            model.addOccupation(nom, description)
+                            model.addOccupationAndSpeciesDo(
+                                nom, description, listToAdd,
+                                heure, minute,
+                                recurrenceType, days,
+                                doModifCascadeAnimal
+                            )
                         }
                         out()
-                    },
-                    enabled = isFormValid
+                    }
                 ) {
                     Text(text = PersonalisedText.getStringFromId(31),
                         style = PersonalisedText.getTextStyle())
@@ -119,16 +179,22 @@ fun FormOcc(title: String,
             }
         },
         title = { Text(text = title,
-            style = PersonalisedText.getTextStyleTitle(colorScheme)) },
+            style = PersonalisedText.getTextStyleTitle()
+        ) },
         text = {
-            LazyColumn {
-                item {
-                    if (!edit) {
+            LazyColumn(modifier = Modifier
+                .fillMaxWidth()
+                .padding(10.dp),
+                contentPadding = PaddingValues(20.dp),
+                ) {
+                if(!edit){
+                    item {
                         Text(
                             text = PersonalisedText.getStringFromId(24) + " : $nom",
-                            style = PersonalisedText.getTextStyleTitle(colorScheme)
+                            style = PersonalisedText.getTextStyleTitle()
                         )
-                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                    item {
                         Text(
                             text = PersonalisedText.getStringFromId(29) + " : ${
                                 description.ifBlank {
@@ -139,11 +205,37 @@ fun FormOcc(title: String,
                             }",
                             style = PersonalisedText.getTextStyle()
                         )
-                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+                    if(modif) {
+                        item {
+                            Text("What species does this : ")
+                            if (listSpeciesOfOccupation.isNotEmpty()) {
+                                listSpeciesOfOccupation.forEach { occ ->
+                                    val nomSpecies =
+                                        listSpecies.find { it.idSpecies == occ.idSpecies }?.nom
+                                    Text(
+                                        text = nomSpecies + " " + occ.getStringToShow(),
+                                        style = PersonalisedText.getTextStyleTitle()
+                                    )
+
+                                }
+                            } else {
+                                //TODO CAHNGE TEXT
+                                Text(
+                                    text = PersonalisedText.getStringFromId(41),
+                                    style = PersonalisedText.getTextStyleTitle()
+                                )
+                            }
+
+                        }
+                    }
+                    item {
                         IconButton(onClick = onEditClick) {
                             Icon(Icons.Default.Edit, contentDescription = "Modifier")
                         }
-                    } else {
+                    }
+                }else {
+                    item {
                         TextField(
                             value = nom,
                             onValueChange = { nom = it },
@@ -167,6 +259,213 @@ fun FormOcc(title: String,
                             },
                             modifier = Modifier.fillMaxWidth()
                         )
+                    }
+                    item{
+                        var rollSpecies by remember { mutableStateOf(false) }
+                        Box {
+                            //TODO CHANGE TEXTE
+                            Button(onClick = { rollSpecies = !rollSpecies }) {
+                                Text(
+                                    text = "espece (${listSpeciesOfOccupation.size} + ${listToAdd.size} + ${listIdOccInBD.size})",
+                                    style = PersonalisedText.getTextStyle()
+                                )
+                            }
+                            DropdownMenu(
+                                expanded = rollSpecies,
+                                onDismissRequest = { rollSpecies = false }
+                            ) {
+                                listSpecies.forEach { species ->
+                                    val isSelected =
+                                        (listIdOccInBD.contains(species.idSpecies)
+                                                || listToAdd.contains(species.idSpecies))
+                                                && !listToRemove.contains(species.idSpecies)
+                                    DropdownMenuItem(
+                                        text = {
+                                            Row {
+                                                Checkbox(
+                                                    checked = isSelected,
+                                                    onCheckedChange = null
+                                                )
+                                                Spacer(modifier = Modifier.width(8.dp))
+                                                Text(
+                                                    species.nom,
+                                                    style = PersonalisedText.getTextStyle()
+                                                )
+                                            }
+                                        },
+                                        onClick = {
+                                            if (isSelected) {
+                                                listToAdd.remove(species.idSpecies)
+                                                if(!listToRemove.contains(species.idSpecies))
+                                                    listToRemove.add(species.idSpecies)
+                                            } else {
+                                                listToRemove.remove(species.idSpecies)
+                                                if(!listToAdd.contains(species.idSpecies))
+                                                listToAdd.add(species.idSpecies)
+                                            }
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    item{
+                        Button(onClick = { choixType = !choixType }, enabled = isFormValid) {
+                            Text(
+                                //TODO TEXT ICI
+                                text = "HORAIRE",
+                                style = PersonalisedText.getTextStyle()
+                            )
+                        }
+                    }
+                    if(modif)
+                    item {
+                        //TODO TEXT ICI
+                        Text("DO CASCADE SPECIES")
+                        Checkbox(
+                            checked = doModifCascadeSpecies,
+                            onCheckedChange = { isChecked ->
+                                // Update the individual child state
+                                doModifCascadeSpecies = isChecked
+                            }
+                        )
+                    }
+                    item {
+                        //TODO TEXT ICI
+                        Text("DO CASCADE AnimalDO")
+                        Checkbox(
+                            checked = doModifCascadeAnimal,
+                            onCheckedChange = { isChecked ->
+                                // Update the individual child state
+                                doModifCascadeAnimal = isChecked
+                            }
+                        )
+                    }
+                    item {
+                        if(choixType){
+                            isRecTypeSelected = true
+                            var expanded by remember { mutableStateOf(false) }
+                            AlertDialog(
+                                confirmButton = {
+                                    Button(
+                                        onClick = {
+                                            choixType = false
+                                        },
+                                        enabled = isFormValid
+                                    ) {
+                                        Text(text = PersonalisedText.getStringFromId(31),
+                                            style = PersonalisedText.getTextStyle())
+                                    }
+
+                                },
+                                onDismissRequest =
+                                { onDismissRequest()
+                                    choixType = false},
+                                dismissButton = {
+                                    Button(onClick = { onDismissRequest()
+                                        choixType = false}) {
+                                        //TODO TEXT ICI
+                                        Text(text = "FF",
+                                            style = PersonalisedText.getTextStyle())
+                                    }
+                                },
+                                title = { Text(text = "CHOISIRE PERIOD", //TODO TEXT ICI
+                                    style = PersonalisedText.getTextStyleTitle()
+                                ) },
+                                text = {
+                                    LazyColumn  {
+                                        item{
+                                            ExposedDropdownMenuBox(
+                                                expanded = expanded,
+                                                onExpandedChange = { expanded = !expanded }
+                                            ) {
+                                                TextField(
+                                                    value = recurrenceType.name,
+                                                    onValueChange = { },
+                                                    label = {
+                                                        //TODO TEXT ICI
+                                                        Text(text = PersonalisedText.getStringFromId(66),
+                                                            style = PersonalisedText.getTextStyle())
+                                                    },
+                                                    readOnly = true,
+                                                    modifier = Modifier
+                                                        .fillMaxSize()
+                                                        .menuAnchor(
+                                                            MenuAnchorType.PrimaryEditable,
+                                                            true
+                                                        ),
+                                                    leadingIcon = {Icon(Icons.Filled.Event,contentDescription = null)},
+                                                    textStyle = PersonalisedText.getTextStyleUnderText(),
+                                                    )
+                                                ExposedDropdownMenu(
+                                                    expanded = expanded,
+                                                    onDismissRequest = { expanded = false },) {
+                                                    RecurrenceType.entries.forEach { rec ->
+                                                        if(rec != RecurrenceType.UNKNOWN && rec != RecurrenceType.UNIQUE) {
+                                                            DropdownMenuItem(
+                                                                leadingIcon = {},
+                                                                text = {
+                                                                    Text(
+                                                                        text = rec.name,
+                                                                        style = PersonalisedText.getTextStyle(),
+                                                                        )
+                                                                },
+                                                                onClick = {
+                                                                    recurrenceType = rec
+                                                                    expanded = !expanded
+                                                                })
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        when (recurrenceType){
+                                            RecurrenceType.UNIQUE -> {}
+                                            RecurrenceType.WEEKLY, RecurrenceType.DAILY -> {
+                                                item {
+                                                    Column {
+                                                        TimeInput(
+                                                            state = timePickerState,
+                                                        )
+                                                    }
+
+                                                }
+
+                                                when (recurrenceType){
+                                                    RecurrenceType.UNIQUE -> {}
+                                                    RecurrenceType.DAILY -> {}
+                                                    RecurrenceType.WEEKLY -> {
+                                                        item {
+                                                            Column {
+                                                                Text(PersonalisedText.getStringFromId(45))
+                                                                Days.entries.filter { it != Days.NULL }.forEach { day ->
+                                                                    Row(
+                                                                        verticalAlignment = Alignment.CenterVertically,
+                                                                        modifier = Modifier.padding(8.dp)
+                                                                    ) {
+                                                                        RadioButton(
+                                                                            selected = (days == day),
+                                                                            onClick = { days = day }
+                                                                        )
+                                                                        Text(
+                                                                            text = day.value,
+                                                                            modifier = Modifier.padding(start = 8.dp),
+                                                                            style = PersonalisedText.getTextStyle()
+                                                                        )
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                    RecurrenceType.UNKNOWN -> {}
+                                                }
+                                            }
+                                            RecurrenceType.UNKNOWN -> {}
+                                        }
+                                    }
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -194,6 +493,10 @@ fun FormSpe(
     val listOccupationSpecies = model.occupationsSpecies.collectAsState(initial = emptyList()).value
     var formHoraire by remember { mutableStateOf(false) }
     val isFormValid = nom.isNotBlank()
+    var doModifCascadeAnimal by remember { mutableStateOf(true) }
+    val listToAdd = remember { mutableStateListOf<Int>()}
+    val listToRemove = remember { mutableStateListOf<Int>()}
+
     LaunchedEffect(Unit) {
         if (modif) {
             nom = species?.nom ?: ""
@@ -207,10 +510,17 @@ fun FormSpe(
                 Button(
                     onClick = {
                         if (modif) {
+                            //TODO Cascade
                             val speModif = species!!.copy(nom = nom, description = description)
                             model.modifSpecies(speModif)
+                            listToAdd.forEach{
+                                id -> model.suppSpeciesDo(species.idSpecies, id)
+                            }
+                            listToAdd.forEach{
+                                    id -> model.addSpeciesDo(species.idSpecies, id, doModifCascadeAnimal)
+                            }
                         } else {
-                            model.addSpecies(nom, description, speciesOcc)
+                            model.addSpecies(nom, description, speciesOcc, cascadeAnimals = doModifCascadeAnimal)
                         }
                         out()
                     },
@@ -230,14 +540,15 @@ fun FormSpe(
             }
         },
         title = { Text(text = title,
-            style = PersonalisedText.getTextStyleTitle(colorScheme)) },
+            style = PersonalisedText.getTextStyleTitle()
+        ) },
         text = {
             LazyColumn {
                 item {
                     if (!edit) {
                         Text(
                             text = PersonalisedText.getStringFromId(24) + " : $nom",
-                            style = PersonalisedText.getTextStyleTitle(colorScheme)
+                            style = PersonalisedText.getTextStyleTitle()
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
@@ -248,30 +559,28 @@ fun FormSpe(
                                     )
                                 }
                             }",
-                            style = PersonalisedText.getTextStyleTitle(colorScheme)
+                            style = PersonalisedText.getTextStyleTitle()
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = PersonalisedText.getStringFromId(20) + " :",
-                            style = PersonalisedText.getTextStyleTitle(colorScheme)
+                            style = PersonalisedText.getTextStyleTitle()
                         )
                         if (speciesOcc.isNotEmpty()){
                             speciesOcc.forEach { idOcc ->
-                                Text(
-                                    text = "${listOccupation.find { it.idOccupation == idOcc }?.name} à " +
-                                            "${listOccupationSpecies.find {it.idSpecies == species!!.idSpecies && it.idOccupation == idOcc }?.heure}h" +
-                                            "${
-                                                listOccupationSpecies.find {it.idSpecies == species!!.idSpecies && it.idOccupation == idOcc }?.minute?.toString()
-                                                    ?.padStart(2, '0')
-                                            }",
-                                    style = PersonalisedText.getTextStyleTitle(colorScheme)
-                                )
+                                val occupationName = listOccupation.find { it.idOccupation == idOcc }?.name
+                                val speciesDo = listOccupationSpecies.find {it.idSpecies == species!!.idSpecies && it.idOccupation == idOcc }
+                                if (speciesDo != null) {
+                                    Text(
+                                        text = occupationName + " " + speciesDo.getStringToShow(),
+                                        style = PersonalisedText.getTextStyleTitle()
+                                    )
+                                }
                             }
                         } else {
                             Text(
-                                //FORMAT HERE
                                 text = PersonalisedText.getStringFromId(41),
-                                style = PersonalisedText.getTextStyleTitle(colorScheme)
+                                style = PersonalisedText.getTextStyleTitle()
                             )
                         }
                         Spacer(modifier = Modifier.height(8.dp))
@@ -330,8 +639,10 @@ fun FormSpe(
                                 onDismissRequest = { rollOcc = false }
                             ) {
                                 listOccupation.forEach { occupation ->
-                                    val isSelected =
-                                        occupation.idOccupation in speciesOcc
+                                    val isSelected =(
+                                        speciesOcc.contains(occupation.idOccupation ) ||
+                                                listToAdd.contains(occupation.idOccupation) )
+                                            && !listToRemove.contains(occupation.idOccupation)
                                     DropdownMenuItem(
                                         text = {
                                             Row {
@@ -348,23 +659,27 @@ fun FormSpe(
                                         },
                                         onClick = {
                                             if (isSelected) {
-                                                speciesOcc.remove(occupation.idOccupation)
-                                                if (species != null) model.suppSpeciesDo(
-                                                    species.idSpecies,
-                                                    occupation.idOccupation
-                                                )
+                                                listToAdd.remove(occupation.idOccupation)
+                                                if(!listToRemove.contains(occupation.idOccupation))
+                                                    listToRemove.add(occupation.idOccupation)
                                             } else {
-                                                speciesOcc.add(occupation.idOccupation)
-                                                if (species != null) model.addSpeciesDo(
-                                                    species.idSpecies,
-                                                    occupation.idOccupation
-                                                )
+                                                listToRemove.remove(occupation.idOccupation)
+                                                if(!listToAdd.contains(occupation.idOccupation))
+                                                    listToAdd.add(occupation.idOccupation)
                                             }
                                         }
                                     )
                                 }
                             }
                         }
+                        Text("DO CASCADE AnimalDO")
+                        Checkbox(
+                            checked = doModifCascadeAnimal,
+                            onCheckedChange = { isChecked ->
+                                // Update the individual child state
+                                doModifCascadeAnimal = isChecked
+                            }
+                        )
                     }
                 }
             }
@@ -449,33 +764,33 @@ fun FormAnimal(
                     if (!edit) {
                         Text(
                             text = PersonalisedText.getStringFromId(24) + " : $nom",
-                            style = PersonalisedText.getTextStyleTitle(colorScheme)
+                            style = PersonalisedText.getTextStyleTitle()
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = PersonalisedText.getStringFromId(17) + " : ${listSpecies.find { it.idSpecies == idEsp.intValue }?.nom}",
-                            style = PersonalisedText.getTextStyleTitle(colorScheme)
+                            style = PersonalisedText.getTextStyleTitle()
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
                             text = PersonalisedText.getStringFromId(20) + " :",
-                            style = PersonalisedText.getTextStyleTitle(colorScheme)
+                            style = PersonalisedText.getTextStyleTitle()
                         )
                         if(listOcc.isNotEmpty()){
                             listOcc.forEach { idOcc ->
-                                Text(
-                                    //TODO FORMAT HERE
-                                    text = "${listOccupation.find { it.idOccupation == idOcc }?.name} à " +
-                                            "${listOccupationAnimal.find { it.idAnimal == animal!!.idAnimal && it.idOccupation == idOcc }?.heure}h" +
-                                            listOccupationAnimal.find { it.idAnimal == animal!!.idAnimal && it.idOccupation == idOcc }?.minute.toString()
-                                                .padStart(2, '0'),
-                                    style = PersonalisedText.getTextStyleTitle(colorScheme)
-                                )
+                                val name = listOccupation.find { it.idOccupation == idOcc }?.name
+                               val occ = listOccupationAnimal.find { it.idAnimal == animal!!.idAnimal && it.idOccupation == idOcc }
+                                if (occ != null) {
+                                    Text(
+                                        text = name +" " + occ.getStringToShow(),
+                                        style = PersonalisedText.getTextStyleTitle()
+                                    )
+                                }
                             }
                         } else {
                             Text(
                                 text = PersonalisedText.getStringFromId(41),
-                                style = PersonalisedText.getTextStyleTitle(colorScheme)
+                                style = PersonalisedText.getTextStyleTitle()
                             )
                         }
                         Spacer(modifier = Modifier.height(8.dp))
@@ -642,8 +957,7 @@ fun ShowDialogOccupationList(
             ) {
                 if(isAnimalDo){
                     itemsIndexed(occupationAnimal) { _, animalDo ->
-                        Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6)),
-                            modifier = Modifier
+                        Card(modifier = Modifier
                                 .clickable {
                                     choixHoraire(true)
                                     setIds(animalDo.idAnimal, animalDo.idOccupation)
@@ -658,15 +972,14 @@ fun ShowDialogOccupationList(
                                 Text(
                                     text = "$nomOccupation " +
                                             animalDo.getStringToShow() ,
-                                    style = PersonalisedText.getTextStyleUnderText(colorScheme)
+                                    style = PersonalisedText.getTextStyleUnderText()
                                 )
                             }
                         }
                     }
                 }else {
                     itemsIndexed(occupationSpecies) { _, speciesDo ->
-                        Card(colors = CardDefaults.cardColors(containerColor = Color(0xfffaf0e6)),
-                            modifier = Modifier
+                        Card(modifier = Modifier
                                 .clickable {
                                     choixHoraire(true)
                                     setIds(speciesDo.idSpecies, speciesDo.idOccupation)
@@ -681,7 +994,7 @@ fun ShowDialogOccupationList(
                                 Text(
                                     text = "$nameOcc " +
                                             speciesDo.getStringToShow(),
-                                    style = PersonalisedText.getTextStyleUnderText(colorScheme)
+                                    style = PersonalisedText.getTextStyleUnderText()
                                 )
                             }
                         }
@@ -719,6 +1032,8 @@ fun ShowDialogModifyOccupation(
     var isUnique by remember { mutableStateOf(false) }
     var isDateSelected by remember { mutableStateOf(false) }
 
+    var doModifCascadeAnimal by remember { mutableStateOf(false) }
+
     val animalDoPicked = occupationAnimal.find { it.idOccupation == idOccupation && it.idAnimal == id } ?:
     AnimalDo(idAnimal = id, idOccupation = idOccupation,
         heure = heure  , recurrenceType = recurrenceType,
@@ -729,6 +1044,13 @@ fun ShowDialogModifyOccupation(
     SpeciesDo(idSpecies = id, idOccupation = idOccupation,
         heure = heure  , recurrenceType = recurrenceType,
         days = days, monthNum = month, minute = minute)
+
+    val currentTime = Calendar.getInstance()
+    val timePickerState = rememberTimePickerState(
+        initialHour = currentTime.get(Calendar.HOUR_OF_DAY),
+        initialMinute = currentTime.get(Calendar.MINUTE),
+        is24Hour = true,
+    )
 
     if(!isfirstTime) {
         if(isAnimalDo){
@@ -769,6 +1091,10 @@ fun ShowDialogModifyOccupation(
             Button(
                 enabled = !isUnique || isDateSelected ,
                 onClick = {
+                    val selHour = timePickerState.hour
+                    val selMinute = timePickerState.minute
+                    heure = selHour
+                    minute = selMinute
                 onDismissRequest()
                 if (isAnimalDo){
                     GlobalScope.launch {
@@ -785,7 +1111,7 @@ fun ShowDialogModifyOccupation(
                         )
                     }
                 } else {
-                    model.modifSpeciesDo(id, idOccupation, heure, minute, recurrenceType, days = days, month = month)
+                    model.modifSpeciesDo(id, idOccupation, heure, minute, recurrenceType, days = days, doModifCascadeAnimal)
                 }
             }) {
                 Text(PersonalisedText.getStringFromId(48))
@@ -816,7 +1142,7 @@ fun ShowDialogModifyOccupation(
                                 .fillMaxSize()
                                 .menuAnchor(MenuAnchorType.PrimaryEditable, true),
                             leadingIcon = {Icon(Icons.Filled.Event,contentDescription = null)},
-                            textStyle = PersonalisedText.getTextStyleUnderText(colorScheme),
+                            textStyle = PersonalisedText.getTextStyleUnderText(),
 
                             )
                         ExposedDropdownMenu(
@@ -832,7 +1158,8 @@ fun ShowDialogModifyOccupation(
                                             text = {
                                                 Text(text = rec.name,
                                                     style = PersonalisedText.getTextStyle(),
-                                                    color = colorScheme.tertiary) },
+                                                //    color = colorScheme.tertiary
+                                                ) },
                                             onClick = {
                                                 recurrenceType = rec
                                                 expanded = !expanded
@@ -942,23 +1269,12 @@ fun ShowDialogModifyOccupation(
                     RecurrenceType.WEEKLY, RecurrenceType.DAILY -> {
                         isUnique = false
                         item {
-                            HorizontalDivider(modifier =  Modifier.padding(5.dp))
-                            Text(PersonalisedText.getStringFromId(43)+" :")
-                            Spacer(modifier = Modifier.width(8.dp))
-                            NumberPicker(
-                                value = heure,
-                                onValueChange = { heure = it },
-                                range = 0..23
-                            )
-                        }
-                        item {
-                            Text(PersonalisedText.getStringFromId(44)+ " :")
-                            Spacer(modifier = Modifier.width(8.dp))
-                            NumberPicker(
-                                value = minute,
-                                onValueChange = { minute =it },
-                                range = 0..59
-                            )
+                            Column {
+                                TimeInput(
+                                    state = timePickerState,
+                                )
+                            }
+
                         }
 
                         when (recurrenceType){
@@ -968,7 +1284,7 @@ fun ShowDialogModifyOccupation(
                                 item {
                                     Column {
                                         Text(PersonalisedText.getStringFromId(45))
-                                        Days.values().filter { it != Days.NULL }.forEach { day ->
+                                        Days.entries.filter { it != Days.NULL }.forEach { day ->
                                             Row(
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 modifier = Modifier.padding(8.dp)
@@ -989,6 +1305,17 @@ fun ShowDialogModifyOccupation(
                             }
                             RecurrenceType.UNKNOWN -> {}
                         }
+                        if (!isAnimalDo)
+                        item {
+                            Text("DO CASCADE AnimalDO")
+                            Checkbox(
+                                checked = doModifCascadeAnimal,
+                                onCheckedChange = { isChecked ->
+                                    // Update the individual child state
+                                    doModifCascadeAnimal = isChecked
+                                }
+                            )
+                        }
                     }
                     RecurrenceType.UNKNOWN -> {}
                 }
@@ -999,7 +1326,6 @@ fun ShowDialogModifyOccupation(
 
 
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModifHoraireAnimal(
     context: Context,
@@ -1052,7 +1378,6 @@ fun ModifHoraireSpecies(
     val occupationSpecies = model.occupationOfASpecies.collectAsState(initial = emptyList()).value
     val listAllOccupation = model.occupations.collectAsState(initial = emptyList()).value
     var choixHoraire by remember { mutableStateOf(false) }
-    var pickSpeciesDo by remember { mutableStateOf<SpeciesDo?>(null) }
 
     var idSpecies by remember { mutableStateOf(1) }
     var idOccupation by remember { mutableStateOf(1) }
@@ -1078,28 +1403,5 @@ fun ModifHoraireSpecies(
             occupationSpecies =occupationSpecies,
             isAnimalDo = false,
         )
-    }
-}
-
-@Composable
-fun NumberPicker(value: Int, onValueChange: (Int) -> Unit, range: IntRange, step: Int = 1) {
-    //TODO See if put a hourpicker
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = {
-            val newVal = if (value - step < range.first) range.last else value - step
-            onValueChange(newVal)
-        }) {
-            Icon(Icons.Default.KeyboardArrowDown, contentDescription = "plus")
-        }
-        Text(
-            text = value.toString(),
-            modifier = Modifier.padding(horizontal = 16.dp),
-            style = MaterialTheme.typography.bodyLarge
-        )
-        IconButton(onClick = {
-            val newVal = if (value + step > range.last) range.first else value + step
-            onValueChange(newVal) }) {
-            Icon(Icons.Default.KeyboardArrowUp, contentDescription = "moins")
-        }
     }
 }

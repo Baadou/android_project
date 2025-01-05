@@ -84,6 +84,7 @@
         <item>samedi</item>
         <item>dimanche</item>
         <item>Récurence</item>
+        <item>Modifier une activité</item>
     </string-array>
 
     <string-array name="eng">
@@ -154,6 +155,7 @@
         <item>saturday</item>
         <item>sunday</item>
         <item>Recurrence</item>
+        <item>Modify the activity</item>
     </string-array>
 
     <string-array name="animalsName">

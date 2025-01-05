@@ -2,7 +2,6 @@ package com.example.projet.ui.theme
 
 import android.annotation.SuppressLint
 import android.content.res.Resources
-import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
@@ -42,11 +41,10 @@ object PersonalisedText {
         return "ERROR"
     }
 
-    fun getTextStyleUnderText(colorScheme : ColorScheme): TextStyle {
+    fun getTextStyleUnderText(): TextStyle {
         return TextStyle(
             fontSize = (PreferencesLoader.getActualPoliceSize()-5).sp,
             fontFamily = PreferencesLoader.getActualFont(),
-            color = colorScheme.tertiary
         )
 
     }
@@ -59,11 +57,10 @@ object PersonalisedText {
         )
     }
 
-    fun getTextStyleTitle(colorScheme : ColorScheme): TextStyle {
+    fun getTextStyleTitle(): TextStyle {
         return TextStyle(
             fontSize = (PreferencesLoader.getActualPoliceSize()+2).sp,
             fontFamily = PreferencesLoader.getActualFont(),
-            color = colorScheme.tertiary
         )
     }
 

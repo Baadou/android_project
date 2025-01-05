@@ -34,12 +34,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -49,7 +47,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -67,16 +64,12 @@ import com.example.projet.ui.theme.ProjetTheme
 //TODO [X] corriger le front partout woofwoof
 
 //MUST BE DONE
-//TODO [0] Premier DIALOG DE SPECIES OU ANIMAL METTRE LA FREQ DES ACTIVIER
-//TODO [1] ajouter depuis la vue d'activiter le faire de pouvoir changer les espece par defaut //RECUP LE CODE DE LA LISTE DES ACTIVITER ET LE READATPER
-//TODO [2] A LA MAJ DE SPECIES DO FAIRE LES MODIF EN CASCADE POUR ANIMAL DO
-//TODO [3] dans modif / creation de occupation faire un selection dhoraire
-//TODO [4] Ajouter depuis la modif d'occupation de speicies modif tout les animo(faire oucle sur tout les animal do de cette espece)
-//TODO [6] BUG quand on a une activité suppr depuis les animo
-//TODO [7~] Quand on voit un activité il faut aussi preciser la freq
-//TODO [8] QUAND ON AJOUTE Occupatiton AU SPECIES AJOUTER DANS ANIMALDO ?
+//TODO TOUT LES TODO TEXT
+
+//TODO ELLE ARRIVE EN MEME TEMPS DAILY KO (suprela precedante) WEEKLY OK ? retester ET TESTER UNIQUE
+//TODO [7~] CLEAN VIEW OF MAIN MENU
+//TODO SUPPR UNIQUE ANIMAL DO
 //TODO [9] Tour des autre TODO un peu partout
-//TODO [10] CORRECT FRENCH ENCORE
 
 //PLUS
 //TODO [Z] si le temps affcicher par section
@@ -168,7 +161,8 @@ fun EcranPortrait(activity: Activity, context: Context) {
 
 @Composable
 fun AppBottomBar(navController: NavHostController) =  NavigationBar (
-    containerColor = MaterialTheme.colorScheme.surface) {
+    //containerColor = MaterialTheme.colorScheme.surface
+) {
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
@@ -176,30 +170,18 @@ fun AppBottomBar(navController: NavHostController) =  NavigationBar (
     NavigationBarItem(selected = currentRoute == "animal",
         onClick = { navController.navigate("animal") { popUpTo("occupation") } },
         icon = { Icon(Icons.Filled.Pets, "animals") },
-        colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = MaterialTheme.colorScheme.primary,
-            unselectedIconColor = MaterialTheme.colorScheme.primary,
-            indicatorColor = MaterialTheme.colorScheme.onSurface
-        ))
+        )
     NavigationBarItem(selected = currentRoute == "occupation",
         onClick = { navController.navigate("occupation") {
             launchSingleTop = true
             popUpTo("occupation")
         }},
         icon = { Icon(Icons.Filled.SportsBaseball, "occupation") },
-        colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = MaterialTheme.colorScheme.primary,
-            unselectedIconColor = MaterialTheme.colorScheme.primary,
-            indicatorColor = MaterialTheme.colorScheme.onSurface
-        ))
+        )
     NavigationBarItem(selected = currentRoute == "add",
         onClick = { navController.navigate("add") { popUpTo("occupation") } },
         icon = { Icon(Icons.Filled.AddCircle, "add") },
-        colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = MaterialTheme.colorScheme.primary,
-            unselectedIconColor = MaterialTheme.colorScheme.primary,
-            indicatorColor = MaterialTheme.colorScheme.onSurface
-        ))
+        )
 }
 
 @Composable
@@ -214,10 +196,10 @@ fun AppTopBar(activity: Activity, topBarTitle: MutableState<String>) {
         }
     }
     CenterAlignedTopAppBar(
-        colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+        /*colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
             containerColor = MaterialTheme.colorScheme.surface,
             titleContentColor = MaterialTheme.colorScheme.primary,
-        ),
+        ),*/
         title = {
             Text(
                 topBarTitle.value,
@@ -233,8 +215,7 @@ fun AppTopBar(activity: Activity, topBarTitle: MutableState<String>) {
             }) {
                 Icon(
                     imageVector = Icons.Filled.Settings,
-                    contentDescription = "Localized description",
-                    tint = MaterialTheme.colorScheme.primary
+                    contentDescription = "Localized description"
                 )
             }
         }
@@ -292,12 +273,12 @@ fun MonEcranPaysage(activity: Activity, context: Context) {
                             .align(Alignment.BottomEnd)
                             .offset(x = (-80).dp, y = (-80).dp),
                         shape = CircleShape,
-                        containerColor = Color(0xff5906A5)
+                        //containerColor = Color(0xff5906A5)
                     ) {
                         Icon(
                             Icons.Filled.Pets,
                             contentDescription = "Ajout d'animal",
-                            tint = Color.White
+                          //  tint = Color.White
                         )
                     }
                     FloatingActionButton(
@@ -309,12 +290,12 @@ fun MonEcranPaysage(activity: Activity, context: Context) {
                             .align(Alignment.BottomEnd)
                             .offset(x = (0).dp, y = (-100).dp),
                         shape = CircleShape,
-                        containerColor = Color(0xffb3e5fc)
+                        //containerColor = Color(0xffb3e5fc)
                     ) {
                         Icon(
                             Icons.Filled.SportsBasketball,
                             contentDescription = "Ajout d'activities",
-                            tint = Color.White
+                            //tint = Color.White
                         )
                     }
                     FloatingActionButton(
@@ -326,12 +307,12 @@ fun MonEcranPaysage(activity: Activity, context: Context) {
                             .align(Alignment.BottomEnd)
                             .offset(x = (-100).dp, y = (0).dp),
                         shape = CircleShape,
-                        containerColor = Color(0xffc8e6c9)
+                        //containerColor = Color(0xffc8e6c9)
                     ) {
                         Icon(
                             Icons.TwoTone.AddCircle,
                             contentDescription = "Ajout d'espece",
-                            tint = Color.White
+                            //tint = Color.White
                         )
                     }
                     Text(
@@ -346,12 +327,12 @@ fun MonEcranPaysage(activity: Activity, context: Context) {
                         .align(Alignment.BottomEnd)
                         .size(56.dp),
                     shape = CircleShape,
-                    containerColor = Color(0xff5906A5)
+                    //containerColor = Color(0xff5906A5)
                 ) {
                     Icon(
                         imageVector = if (buttonClicked) Icons.Filled.Close else Icons.Filled.Add,
                         contentDescription = "Add Activity",
-                        tint = Color.White
+                        //tint = Color.White
                     )
                 }
             }
