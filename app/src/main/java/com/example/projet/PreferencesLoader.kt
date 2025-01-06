@@ -278,6 +278,14 @@ object PreferencesLoader {
         edit?.commit()
     }
 
+    fun getAllActivities(): Boolean {
+        return getBoolean("SHOWALL", false)
+    }
+
+    fun changeAllActivities(b: Boolean){
+        putBoolean("SHOWALL", b)
+    }
+
 
 }
 

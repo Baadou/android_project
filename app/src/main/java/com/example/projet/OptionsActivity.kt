@@ -12,11 +12,14 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material.icons.Icons
@@ -28,6 +31,7 @@ import androidx.compose.material.icons.filled.EmojiFoodBeverage
 import androidx.compose.material.icons.filled.FontDownload
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -274,6 +278,34 @@ fun AddOptionFont(changesRecreationTemp: () -> Unit) {
     }
 }
 
+@Composable
+fun AddOptionAllAnimalDo() {
+    HorizontalDivider(modifier =  Modifier.padding(5.dp))
+    Row(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        var checked by remember { mutableStateOf(PreferencesLoader.getAllActivities()) }
+
+        Checkbox(
+            checked = checked,
+            onCheckedChange = {
+                checked = !checked
+                PreferencesLoader.changeAllActivities(checked)
+                PreferencesLoader.applyModification()
+            }
+        )
+
+        Spacer(modifier = Modifier.width(8.dp))
+
+        Text(
+            text = PersonalisedText.getStringFromId(87),
+            style = PersonalisedText.getTextStyleTitle(),
+            modifier = Modifier.align(Alignment.CenterVertically)
+        )
+    }
+
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MediumTopAppBar(
@@ -347,5 +379,8 @@ fun AddOptions(
     }
     if(i == 3){
         AddOptionFont (changesRecreationTemp)
+    }
+    if (i == 4){
+        AddOptionAllAnimalDo()
     }
 }
