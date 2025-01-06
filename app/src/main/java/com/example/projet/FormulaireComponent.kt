@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,8 +22,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material3.AlertDialog
@@ -53,11 +56,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.rememberAsyncImagePainter
+import coil.util.CoilUtils
 import com.example.projet.database.AnimalDo
 import com.example.projet.database.Animals
 import com.example.projet.database.Days
@@ -943,6 +950,7 @@ fun FormAnimal(
             lienImage = Uri.fromFile(File(path))
         }
     }
+    var isSupprImage by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
@@ -950,6 +958,9 @@ fun FormAnimal(
                 Button(
                     onClick = {
                         if(modif){
+                            if(isSupprImage){
+                                lienImage = null
+                            }
                             val aniModif = animal!!.copy(nom = nom, idSpecies = idEsp.intValue, image = lienImage.toString())
                             model.modifAnimal(aniModif)
                         } else {
@@ -1003,7 +1014,7 @@ fun FormAnimal(
                         )
                         HorizontalDivider(
                             modifier = Modifier.fillMaxWidth()
-                                .padding(35.dp,5.dp,35.dp,5.dp)
+                                .padding(35.dp, 5.dp, 35.dp, 5.dp)
                         )
                     }
                     if (listOcc.isNotEmpty()) {
@@ -1017,11 +1028,11 @@ fun FormAnimal(
                                         text = name + " " + occA.getStringToShow(),
                                         style = PersonalisedText.getTextStyle(),
                                         modifier = Modifier.fillMaxWidth()
-                                            .padding(17.dp,5.dp,17.dp,5.dp)
+                                            .padding(17.dp, 5.dp, 17.dp, 5.dp)
                                     )
                                     HorizontalDivider(
                                         modifier = Modifier.fillMaxWidth()
-                                            .padding(35.dp,5.dp,35.dp,5.dp)
+                                            .padding(35.dp, 5.dp, 35.dp, 5.dp)
                                     )
                                 }
                             }
@@ -1037,18 +1048,32 @@ fun FormAnimal(
                             )
                         }
                     }
-                    item { Text(
-                            text = "Image",
-                            style = PersonalisedText.getTextStyleTitle(),
-                        )
-                    }
-                    item {
-                        val imageModifier = Modifier.size(250.dp).padding(10.dp)
-                        if (lienImage.toString() != "null") {
-                            Log.d("test,", "lien image : $lienImage")
-                            Image(painter = rememberAsyncImagePainter(lienImage), contentDescription = "Image par défaut", modifier = imageModifier)
-                        } else {
-                            Image(painter = painterResource(id = R.drawable.outline_sound_detection_dog_barking_24), contentDescription = "Image par défaut", modifier = imageModifier)
+                    if (lienImage.toString() != "null") {
+                        item {
+                            Text(
+                                text = "Image",
+                                style = PersonalisedText.getTextStyleTitle(),
+                            )
+                        }
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Image(
+                                    painter = rememberAsyncImagePainter(lienImage),
+                                    contentDescription = "Image de l'animal",
+                                    modifier =
+                                    Modifier
+                                        .size(180.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Color.Gray.copy(alpha = 0.1f)),
+                                    contentScale = ContentScale.Crop
+                                )
+                            }
+
                         }
                     }
                     item {
@@ -1171,7 +1196,7 @@ fun FormAnimal(
                                                             heure = occupation.heure,
                                                             minute = occupation.minute,
                                                             days = occupation.days ?: Days.NULL
-                                                    )
+                                                        )
                                                 }
                                             }
                                         }
@@ -1185,14 +1210,30 @@ fun FormAnimal(
                         )
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(8.dp)
+                            modifier = Modifier
+                                .padding(8.dp)
+                                .fillMaxWidth() // Prendre toute la largeur disponible
                         ) {
                             Button(onClick = { choixImage.launch("image/*") }) {
-                                Text(text = "Choisir", style = PersonalisedText.getTextStyle())
+                                Text(text = PersonalisedText.getStringFromId(86), style = PersonalisedText.getTextStyle())
                             }
                             Spacer(modifier = Modifier.width(8.dp))
-                            if (lienImage != null) {
-                                Icon(Icons.Default.Check, contentDescription = "Image")
+                            if (lienImage.toString() != "null" && !isSupprImage) {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = "Image disponible",
+                                )
+                                Spacer(modifier = Modifier.weight(1f)) // Pousse la poubelle à l'extrême droite
+                                IconButton(
+                                    onClick = {
+                                        isSupprImage = true
+                                    }
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Delete,
+                                        contentDescription = "Supprimer l'image",
+                                    )
+                                }
                             }
                         }
                     }

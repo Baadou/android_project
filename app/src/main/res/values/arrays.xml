@@ -103,6 +103,8 @@
         <item>Gérer les activités et les espèces</item>
         <item>Les activités</item>
         <item>Les espèces</item>
+        <item>Choisir</item>
+        <item>Voir toute les activités</item>
     </string-array>
     <string-array name="eng">
         <item>Upcoming activities</item>
@@ -191,6 +193,8 @@
         <item>Manage activities and species</item>
         <item>Activities</item>
         <item>Species</item>
+        <item>Choose</item>
+        <item>Show all activities</item>
     </string-array>
 
     <string-array name="animalsName">
