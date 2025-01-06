@@ -96,6 +96,7 @@ class MainActivity : ComponentActivity() {
                             ourWorkerManager.onFirstLaunch(model)
                         }
                         PreferencesLoader.putBoolean("isFirstLaunch", false)
+                        PreferencesLoader.resetPrefToDefault()
                     }
                 })
         }
@@ -128,7 +129,7 @@ fun EcranPortrait(activity: Activity, context: Context) {
 
     Scaffold (
         modifier = Modifier.fillMaxSize(),
-        topBar = {AppTopBar(activity, topBarTitle)},
+        topBar = {  AppTopBar(activity, topBarTitle)},
         bottomBar= {AppBottomBar(navController)},
         snackbarHost = {SnackbarHost(snackbarHostState)} ) { innerPadding ->
         NavHost(

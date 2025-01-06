@@ -496,7 +496,12 @@ fun ListOccupation(model: AnimalViewModel = viewModel()) {
                         }
                     }
                     Row {
-                        Text(text = "(${if(occs.description!="") occs.description else PersonalisedText.getStringFromId(76)})",
+                        Text(text =
+                        (if (occs.description != "") {
+                            occs.description
+                        } else {
+                            "(${PersonalisedText.getStringFromId(76)})"
+                        }).toString(),
                         modifier = Modifier
                             .weight(1f)
                             .padding(start = 33.dp, bottom = 16.dp),
