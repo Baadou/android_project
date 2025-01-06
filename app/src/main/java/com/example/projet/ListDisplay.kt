@@ -392,7 +392,7 @@ fun IncomingOccupationScreen(model: AnimalViewModel = viewModel(), isAllActivity
                             }
                         }
                     }
-                    if (index < sortedAndMergedOccupationAnimals.size - 1) {
+                    if (index < sortedAllAnimalDo.size - 1) {
                         HorizontalDivider(
                             thickness = 1.dp,
                             modifier = Modifier.padding(40.dp, 0.dp, 40.dp, 0.dp,)
